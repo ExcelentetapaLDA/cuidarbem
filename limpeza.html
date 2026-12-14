@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CuidarBem · Limpeza CDS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1F6F78">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1F6F78;--ink:#1B2A2F;--mut:#4A5A60;--bg:#F6F7F5;--line:#D9DFDD;--ok:#1E5E22;--okb:#E3F1E4;--bad:#9B1C1C;--badb:#FDEBEB;--warn:#7A5200;--warnb:#FFF3DC}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.wide{max-width:1100px}
+header{background:var(--teal);color:#fff;padding:18px 20px 16px}
+header.dark{background:var(--ink)}
+header small{font-size:13px;opacity:.9;display:block}
+header h1{margin:4px 0;font-size:24px}
+header .sub{font-size:14px}
+main{padding:14px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chk{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px}
+.chk input{width:24px;height:24px;accent-color:var(--teal);flex:none}
+.chk .p{display:block;font-size:12px;color:var(--mut)}
+.note{background:#FFF6E5;border:1px solid #E8CF9E;border-radius:12px;padding:12px 14px;font-size:14px;color:#6B4A00}
+.btn{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+.b-ok{height:64px;background:#2E7D32;color:#fff;font-size:22px}
+.b-prob{height:52px;background:#fff;color:#B71C1C;border:2px solid #C62828;font-size:17px;font-weight:600}
+.b-main{height:54px;background:var(--teal);color:#fff;font-size:17px}
+.b-sec{height:46px;background:#fff;color:var(--teal);border:1px solid var(--teal);font-size:15px;font-weight:600}
+.b-sm{display:inline-block;width:auto;height:44px;padding:0 14px;font-size:14px}
+.foot{padding:16px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.hint{font-size:12px;color:#5A6A70;text-align:center}
+.pill{border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;display:inline-block}
+.p-ok{background:var(--okb);color:var(--ok)}.p-bad{background:var(--badb);color:var(--bad)}.p-warn{background:var(--warnb);color:var(--warn)}.p-pend{background:#ECEFEE;color:var(--mut)}
+.s-ok{color:var(--ok)}.s-bad{color:var(--bad)}.s-warn{color:var(--warn)}.s-pend{color:var(--mut)}
+.pin{display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 20px}
+.pin input{font-size:32px;letter-spacing:12px;text-align:center;width:220px;height:64px;border:2px solid var(--line);border-radius:14px;font-family:inherit}
+.err{color:var(--bad);font-size:14px;min-height:20px;text-align:center}
+textarea,select,input[type=date],input[type=month],input[type=text]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{font-size:22px;display:block}.kpi span{font-size:12px;color:var(--mut)}
+.sp{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.done{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:50px 20px;text-align:center}
+.done .big{font-size:64px;color:#2E7D32}
+.qrs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.qr{border:1px dashed #999;border-radius:8px;padding:10px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.qr b{display:block;font-size:16px;margin-top:6px}.qr small{color:#555}
+.hide{display:none!important}
+/* Exportação (folhas mensais) */
+.exp{background:#fff;padding:0}
+.sheet{padding:10mm;page-break-after:always;font-size:9px}
+.sheet h2{text-align:center;font-size:13px;margin:4px 0}
+.sheet .hd{text-align:right;font-size:8px;color:#555}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #555;padding:2px;text-align:center;height:16px;overflow:hidden}
+.sheet td.t{text-align:left;width:150px}.sheet td.pr{width:80px;font-size:8px}
+.sheet td.f{color:#B71C1C;font-weight:700}
+.sheet .meta{display:flex;justify-content:space-between;margin:4px 0}
+@media print{.noprint{display:none!important}body{background:#fff}@page{size:A4 landscape;margin:0}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><div class="done"><div>A carregar…</div></div></div>
+
+<script>
+/* ======================================================================
+   CuidarBem · Limpeza (Casa dos Sonhos) — Fase 1 do CDS Digital
+   Páginas:
+     limpeza.html?e=Q12   → registo da auxiliar (QR colado no espaço)
+     limpeza.html?v=turno → painel da encarregada (entrada de turno)
+     limpeza.html?v=dia   → resumo da Direção + exportação mensal (PDF)
+     limpeza.html?v=qr    → folha de QR codes para imprimir
+   Dados (Firebase RTDB): limpeza/reg/{data}/{id}, limpeza/nc/{id}, limpeza/val/{data}/{turno}
+   A hora de cada registo é a hora do servidor (não a do telemóvel).
+   ====================================================================== */
+const FB='https://cuidarbem-4af96-default-rtdb.europe-west1.firebasedatabase.app';
+const FBCFG={apiKey:"AIzaSyAiqR1f8dy-LmdtwzhNy4Qwjg3HSbJ6Jt8",authDomain:"cuidarbem-4af96.firebaseapp.com",databaseURL:FB,projectId:"cuidarbem-4af96",appId:"1:20158029936:web:01f4f736955d223660d4b5"};
+const RES='r2'; // Casa dos Sonhos
+const BASE=location.origin+location.pathname;
+
+/* ---------- Catálogo de tarefas (Plano de Higienização v2, dez/2026) ----------
+   per: 'd' diária · 'w' semanal · 'm' mensal · turno:'T' só aparece à tarde      */
+const TIPOS={
+  Q:{nome:'Quartos (com WC)',prazo:13,tar:[
+    {id:'q1',t:'Cama e grades, mesa de cabeceira, campainha, mobiliário',p:'Multiusos · AZUL',per:'d'},
+    {id:'q2',t:'Pavimento do quarto',p:'Lava Tudo Floral · AZUL',per:'d'},
+    {id:'q3',t:'WC: sanita e bidé',p:'Gel Sanitário · VERMELHO',per:'d'},
+    {id:'q4',t:'WC: lavatório, base de duche, torneiras',p:'Gel Sanitário · AMARELO',per:'d'},
+    {id:'q5',t:'WC: barras de apoio, autoclismo, interruptores',p:'Desinfetante de Superfícies · AMARELO',per:'d'},
+    {id:'q6',t:'WC: espelho',p:'Limpa Vidros 3-1 · AMARELO',per:'d'},
+    {id:'q7',t:'WC: pavimento',p:'Lava Tudo Amoniacal 50 mL/5 L · AMARELO',per:'d'},
+    {id:'q8',t:'Reposição: sabão, papel, álcool gel',p:'—',per:'d'},
+    {id:'qw1',t:'WC: paredes e azulejos',p:'Lava Tudo Amoniacal',per:'w'},
+    {id:'qw2',t:'Colchão: verificar e limpar capa',p:'Desinfetante de Superfícies',per:'w'},
+    {id:'qm1',t:'Roupeiro: limpeza interior',p:'Multiusos',per:'m'},
+    {id:'qm2',t:'Cortinados e estores',p:'—',per:'m'}]},
+  C:{nome:'Áreas comuns',prazo:22,tar:[
+    {id:'c1',t:'Mesas e mobiliário',p:'Multiusos · AZUL',per:'d'},
+    {id:'c2',t:'Pontos de contacto (manhã)',p:'Desinfetante de Superfícies · AZUL',per:'d'},
+    {id:'c3',t:'Pontos de contacto (tarde)',p:'Desinfetante de Superfícies · AZUL',per:'d',turno:'T'},
+    {id:'c4',t:'Madeiras',p:'Lava Tudo Madeiras · AZUL',per:'d'},
+    {id:'c5',t:'Pavimento',p:'Lava Tudo Floral · AZUL',per:'d'},
+    {id:'c6',t:'Vidros',p:'Limpa Vidros 3-1 · AZUL',per:'d'},
+    {id:'cm1',t:'Janelas',p:'Limpa Vidros 3-1',per:'m'}]},
+  K:{nome:'Cozinha e copa',prazo:22,tar:[
+    {id:'k1',t:'Desinfeção de legumes e fruta',p:'Veggieclor 65 g/20 L · VERDE',per:'d'},
+    {id:'k2',t:'Superfícies e utensílios c/ alimentos',p:'Veggieclor 65 g/2 L · VERDE',per:'d'},
+    {id:'k3',t:'Bancadas, mesas e equipamentos',p:'Desinfetante de Superfícies · VERDE',per:'d'},
+    {id:'k4',t:'Fornos, fogões, fritadeiras, grelhadores',p:'Limpa Gorduras Forte · VERDE',per:'d'},
+    {id:'k5',t:'Máquina da loiça (filtros, fim do dia)',p:'Detergente Alcalino · VERDE',per:'d'},
+    {id:'k6',t:'Pavimento',p:'Desincrustante · VERDE',per:'d'},
+    {id:'k7',t:'Caixotes do lixo',p:'Desinfetante de Superfícies · VERDE',per:'d'},
+    {id:'kw1',t:'Exaustor e filtros',p:'Limpa Gorduras Forte',per:'w'},
+    {id:'kw2',t:'Frigoríficos e câmaras',p:'Detergente + Desinfetante',per:'w'}]},
+  E:{nome:'Enfermaria',prazo:22,tar:[
+    {id:'e1',t:'Bancadas e carro de medicação',p:'Desinfetante de Superfícies · AZUL',per:'d'},
+    {id:'e2',t:'Material clínico (fim do dia)',p:'Desinfetante de Superfícies',per:'d'},
+    {id:'e3',t:'Marquesa / cadeira de observação',p:'Desinfetante de Superfícies · AZUL',per:'d'},
+    {id:'e4',t:'Pavimento (esfregona exclusiva)',p:'Lava Tudo Floral · AZUL',per:'d'},
+    {id:'e5',t:'Contentores de resíduos – até 3/4',p:'—',per:'d'},
+    {id:'ew1',t:'Contentores e zona de resíduos',p:'Desinfetante de Superfícies',per:'w'},
+    {id:'em1',t:'Frigorífico da medicação',p:'Detergente + Desinfetante',per:'m'}]},
+  L:{nome:'Lavandaria',prazo:22,tar:[
+    {id:'l1',t:'Roupa corrente lavada a ≥ 60 °C',p:'Detergente + Amaciador',per:'d'},
+    {id:'l2',t:'Roupa contaminada em ciclo separado ≥ 70 °C',p:'Detergente + Lixívia Ultra',per:'d'},
+    {id:'l3',t:'Filtro do secador',p:'—',per:'d'},
+    {id:'l4',t:'Bancadas, carros e pavimento',p:'Desinfetante / Lava Tudo · AZUL',per:'d'},
+    {id:'l5',t:'Circuito sujo / limpo verificado',p:'—',per:'d'},
+    {id:'lw1',t:'Máquinas: tambor, gavetas, borrachas',p:'Lixívia Ultra',per:'w'},
+    {id:'lm1',t:'Ciclo vazio a alta temperatura',p:'Lixívia Ultra',per:'m'}]},
+  G:{nome:'Gabinetes e sala de reuniões',prazo:22,tar:[
+    {id:'g1',t:'Secretárias, mesas, cadeiras, puxadores',p:'Multiusos / Desinfetante · AZUL',per:'d'},
+    {id:'g2',t:'Pavimento e caixote do lixo',p:'Lava Tudo Floral · AZUL',per:'d'},
+    {id:'gw1',t:'Teclados, ratos, telefones e comandos',p:'Desinfetante de Superfícies',per:'w'},
+    {id:'gm1',t:'Vidros e janelas',p:'Limpa Vidros 3-1',per:'m'}]},
+  A:{nome:'Equipamentos de apoio',prazo:22,tar:[
+    {id:'a1',t:'Cadeirões e sofás',p:'Multiusos · AZUL',per:'d'},
+    {id:'a2',t:'Cadeiras sanitárias, arrastadeiras, urinóis',p:'Gel Sanitário + Desinfetante · VERMELHO',per:'d'},
+    {id:'a3',t:'Grua de transferência (após cada uso)',p:'Desinfetante de Superfícies · AZUL',per:'d'},
+    {id:'aw1',t:'Cadeiras de rodas',p:'Desinfetante de Superfícies',per:'w'},
+    {id:'aw2',t:'Andarilhos e canadianas',p:'Desinfetante de Superfícies',per:'w'}]}
+};
+/* ---------- Espaços (1 QR por espaço) ---------- */
+const ESP=[];
+for(let n=1;n<=24;n++) ESP.push({id:'Q'+n,nome:'Quarto '+n,tipo:'Q',zona:'Piso '+(3+Math.floor((n-1)/6))});
+for(const p of [3,4,5,6]) ESP.push({id:'SP'+p,nome:'Sala de piso',tipo:'C',zona:'Piso '+p});
+for(const p of [3,4,5,6]) ESP.push({id:'EQ'+p,nome:'Equipamentos de apoio',tipo:'A',zona:'Piso '+p});
+ESP.push({id:'SE',nome:'Sala de estar',tipo:'C',zona:'Áreas comuns'});
+ESP.push({id:'RF1',nome:'Refeitório 1',tipo:'C',zona:'Áreas comuns'});
+ESP.push({id:'RF2',nome:'Refeitório 2',tipo:'C',zona:'Áreas comuns'});
+ESP.push({id:'CZ',nome:'Cozinha e copa',tipo:'K',zona:'Serviços'});
+ESP.push({id:'EN',nome:'Enfermaria',tipo:'E',zona:'Serviços'});
+ESP.push({id:'LV',nome:'Lavandaria',tipo:'L',zona:'Serviços'});
+ESP.push({id:'GT',nome:'Gabinete Técnico',tipo:'G',zona:'Gabinetes'});
+ESP.push({id:'SR',nome:'Sala de Reuniões',tipo:'G',zona:'Gabinetes'});
+ESP.push({id:'GD',nome:'Gabinete da Direção',tipo:'G',zona:'Gabinetes'});
+const ZONAS=['Piso 3','Piso 4','Piso 5','Piso 6','Áreas comuns','Serviços','Gabinetes'];
+const espById=id=>ESP.find(e=>e.id===id);
+
+/* ---------- utilitários ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).map((w,i,a)=>(i===0||i===a.length-1)?w[0].toUpperCase():'').join('');
+const turnoDe=d=>{const h=d.getHours();return h>=7&&h<15?'M':h>=15&&h<23?'T':'N';};
+const TURNO={M:'manhã',T:'tarde',N:'noite'};
+const segunda=d=>{const x=new Date(d);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);x.setHours(0,0,0,0);return x;};
+function tarefasHoje(esp,agora){const tp=TIPOS[esp.tipo];return tp.tar.filter(t=>t.per==='d'&&(!t.turno||t.turno===turnoDe(agora)||turnoDe(agora)==='N'));}
+function tarefasDia(esp){return TIPOS[esp.tipo].tar.filter(t=>t.per==='d');}
+
+/* ---------- Firebase (Auth + REST) ---------- */
+let token='';
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s);});}
+const fbReady=(async()=>{
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+  await new Promise(r=>{const u=firebase.auth().onAuthStateChanged(async us=>{if(us)token=await us.getIdToken();u();r();});});
+  firebase.auth().onIdTokenChanged(async us=>{token=us?await us.getIdToken():'';});
+})();
+const qs=()=>token?('?auth='+token):'';
+async function fbGet(p,extra=''){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}${extra?(token?'&':'?')+extra:''}`);if(!r.ok)throw new Error('Sem acesso ('+r.status+')');return r.json();}
+async function fbPost(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');return (await r.json()).name;}
+async function fbPatch(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'PATCH',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');}
+async function fbPut(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'PUT',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');}
+const NOW={'.sv':'timestamp'};
+
+/* ---------- sessão (PIN individual) ---------- */
+const SKEY='cb_limpeza_ses';
+function getSes(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.exp>Date.now()&&token)return s;}catch(e){}return null;}
+function setSes(s){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
+async function sair(){try{localStorage.removeItem(SKEY);}catch(e){}try{await firebase.auth().signOut();}catch(e){}token='';route();}
+async function entrar(pin,precisa){
+  const [cfg,eq]=await Promise.all([fbGet('config').catch(()=>null),fbGet('equipa').catch(()=>null)]);
+  const res=(cfg&&cfg.res||[]).find(r=>r.id===RES);
+  const aPin=cfg&&cfg.aPin;
+  let s=null,conta=null,pass=null;
+  if(aPin&&pin===aPin){s={k:'adm',nome:'Direção',perfil:'direcao'};conta='adm';pass='cb-'+aPin+'-x';}
+  else{
+    const colab=eq?Object.entries(eq).map(([k,v])=>({...v,_k:k})).find(c=>c.res===RES&&String(c.pin)===pin):null;
+    if(!colab)throw new Error('PIN não reconhecido. Usa o teu PIN pessoal.');
+    const f=String(colab.func||'');
+    s={k:colab._k,nome:colab.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire/i.test(f)?'direcao':'auxiliar'};
+    conta=RES;pass='cb-'+(res&&res.pin)+'-x';
+  }
+  if(precisa==='encarregada'&&s.perfil==='auxiliar')throw new Error('Este painel é só para Encarregadas e Direção.');
+  if(precisa==='direcao'&&s.perfil!=='direcao')throw new Error('Este painel é só para a Direção.');
+  await fbReady;
+  await firebase.auth().signInWithEmailAndPassword(conta+'@cuidarbem-auth.local',pass);
+  token=await firebase.auth().currentUser.getIdToken();
+  s.exp=Date.now()+12*3600e3; setSes(s); return s;
+}
+function ecraPin(titulo,precisa){
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Limpeza</small><h1>${esc(titulo)}</h1><div class="sub">Introduz o teu PIN pessoal</div></header>
+  <div class="pin"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN pessoal">
+  <div class="err" id="perr"></div><button class="btn b-main" id="pok" style="max-width:260px">Entrar</button>
+  <div class="hint">O registo fica em teu nome. Não partilhes o PIN.</div></div>`;
+  const go=async()=>{const pin=$('#pin').value.trim();$('#perr').textContent='A verificar…';
+    try{await entrar(pin,precisa);route();}catch(e){$('#perr').textContent=e.message;}};
+  $('#pok').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go();};$('#pin').focus();
+}
+
+/* ---------- dados do dia ---------- */
+async function regsDoDia(dk){const d=await fbGet('limpeza/reg/'+dk).catch(()=>null);return d?Object.entries(d).map(([k,v])=>({...v,_k:k})):[];}
+async function ncs(){const d=await fbGet('limpeza/nc').catch(()=>null);return d?Object.entries(d).map(([k,v])=>({...v,_k:k})):[];}
+async function regsPeriodo(d1,d2){ // [d1,d2] inclusive, devolve {dk:[regs]}
+  const d=await fbGet('limpeza/reg','orderBy=%22$key%22&startAt=%22'+d1+'%22&endAt=%22'+d2+'%22').catch(()=>null);const o={};
+  if(d)for(const [dk,v] of Object.entries(d))o[dk]=Object.entries(v).map(([k,x])=>({...x,_k:k}));return o;}
+function estadoEsp(esp,regs,agora,dk){
+  const meus=regs.filter(r=>r.e===esp.id);
+  const feitas=new Set(meus.flatMap(r=>r.tf||[]));
+  const devidas=tarefasDia(esp).filter(t=>!(t.turno==='T'&&dk===dkey(agora)&&agora.getHours()<15));
+  const falta=devidas.filter(t=>!feitas.has(t.id));
+  const prob=meus.some(r=>r.prob);
+  const passou=dk<dkey(agora)||agora.getHours()>=TIPOS[esp.tipo].prazo;
+  let st='pend';
+  if(!meus.length)st=passou?'bad':'pend';
+  else if(falta.length)st=passou?'bad':'warn';
+  else st='ok';
+  if(prob&&st==='ok')st='warn';
+  return {st,meus,falta,prob,feitas};
+}
+
+/* ======================= 1. REGISTO PELO QR ======================= */
+async function vRegisto(id){
+  const esp=espById(id);
+  if(!esp){$('#app').innerHTML=`<div class="done"><div class="big">?</div><div>Código QR desconhecido (${esc(id)}).</div></div>`;return;}
+  const s=getSes();if(!s)return ecraPin(esp.nome+(esp.tipo==='Q'?' · '+esp.zona:''));
+  const agora=new Date(),dk=dkey(agora);
+  const regs=await regsDoDia(dk);
+  const est=estadoEsp(esp,regs,agora,dk);
+  // tarefas periódicas ainda por fazer nesta semana/mês
+  const tp=TIPOS[esp.tipo];const per=tp.tar.filter(t=>t.per!=='d');let perPend=[];
+  if(per.length){
+    const m1=dk.slice(0,8)+'01';const w1=dkey(segunda(agora));
+    const all=await regsPeriodo(m1<w1?m1:w1,dk);
+    const feitasW=new Set(),feitasM=new Set();
+    for(const [k,rs] of Object.entries(all))for(const r of rs)if(r.e===esp.id)for(const t of (r.tf||[])){if(k>=w1)feitasW.add(t);if(k>=m1)feitasM.add(t);}
+    perPend=per.filter(t=>t.per==='w'?!feitasW.has(t.id):!feitasM.has(t.id));
+  }
+  const diarias=tarefasHoje(esp,agora);
+  const jaFeito=est.feitas;
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Limpeza</small><h1>${esc(esp.nome)} · ${esc(esp.zona)}</h1>
+   <div class="sub">${esc(s.nome)} · Turno da ${TURNO[turnoDe(agora)]} · <a href="#" id="troca" style="color:#fff">não és tu?</a></div></header>
+  <main>
+   ${est.meus.length?`<div class="note">Já registado hoje: ${est.meus.map(r=>esc(r.ini||ini(r.n))+' às '+hhmm(r.t)).join(', ')}</div>`:''}
+   <div style="font-size:14px;color:var(--mut)">Tarefas de hoje (já marcadas — desmarca o que não fizeste)</div>
+   ${diarias.map(t=>`<label class="chk"><input type="checkbox" data-t="${t.id}" checked><span>${esc(t.t)}<span class="p">${esc(t.p)}${jaFeito.has(t.id)?' · já feito hoje':''}</span></span></label>`).join('')}
+   ${perPend.length?`<div class="note"><b>Esta ${perPend.some(t=>t.per==='w')?'semana':'mês'} ainda falta</b> — marca se fizeste hoje:</div>
+   ${perPend.map(t=>`<label class="chk"><input type="checkbox" data-t="${t.id}"><span>${esc(t.t)}<span class="p">${t.per==='w'?'Semanal':'Mensal'} · ${esc(t.p)}</span></span></label>`).join('')}`:''}
+   <div id="probBox" class="hide card"><label for="nota" style="font-weight:600">O que se passa?</label>
+     <textarea id="nota" rows="3" placeholder="Ex.: falta desinfetante, sanita entupida, utente recusou…"></textarea></div>
+   <div class="err" id="rerr"></div>
+  </main>
+  <div class="foot">
+   <button class="btn b-ok" id="bOk">✓ Feito</button>
+   <button class="btn b-prob" id="bProb">Registar problema</button>
+   <div class="hint">A hora fica registada automaticamente (hora do servidor)</div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  const gravar=async(prob)=>{
+    const boxes=[...document.querySelectorAll('input[data-t]')];
+    const tf=boxes.filter(b=>b.checked).map(b=>b.dataset.t);
+    const falta=boxes.filter(b=>!b.checked&&diarias.some(t=>t.id===b.dataset.t)).map(b=>b.dataset.t);
+    const nota=($('#nota').value||'').trim();
+    if(prob&&!nota){$('#probBox').classList.remove('hide');$('#bProb').textContent='Enviar problema';$('#nota').focus();return;}
+    if(!tf.length&&!prob){$('#rerr').textContent='Não marcaste nenhuma tarefa. Se não foi possível, usa "Registar problema".';return;}
+    $('#bOk').disabled=$('#bProb').disabled=true;$('#rerr').textContent='A gravar…';
+    try{
+      const reg={e:esp.id,t:NOW,k:s.k,n:s.nome,ini:ini(s.nome),turno:turnoDe(new Date()),tf,falta,prob:!!prob,nota:nota||''};
+      const rid=await fbPost('limpeza/reg/'+dk,reg);
+      if(prob)await fbPost('limpeza/nc',{e:esp.id,d:dk,t:NOW,k:s.k,n:s.nome,nota,reg:rid,medida:''});
+      $('#app').innerHTML=`<div class="done"><div class="big">✓</div><h1 style="margin:0">Registado</h1>
+        <div>${esc(esp.nome)} · ${esc(s.nome)}</div><div class="hint">${prob?'O problema foi enviado à encarregada.':'Obrigado!'}</div></div>`;
+    }catch(e){$('#rerr').textContent=e.message+' — tenta outra vez.';$('#bOk').disabled=$('#bProb').disabled=false;}
+  };
+  $('#bOk').onclick=()=>gravar(false);$('#bProb').onclick=()=>gravar(true);
+}
+
+/* ======================= 2. ENCARREGADA — ENTRADA DE TURNO ======================= */
+async function vTurno(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Entrada de turno','encarregada');
+  const agora=new Date(),dk=dkey(agora);
+  const [regs,nc,val]=await Promise.all([regsDoDia(dk),ncs(),fbGet('limpeza/val/'+dk).catch(()=>null)]);
+  const ests=ESP.map(e=>({e,...estadoEsp(e,regs,agora,dk)}));
+  const n={ok:0,bad:0,warn:0,pend:0};ests.forEach(x=>n[x.st]++);
+  const abertos=nc.filter(x=>!x.medida);
+  const tAnt=turnoDe(agora)==='T'?'M':turnoDe(agora)==='N'?'T':'N';
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>Entrada de turno · ${hhmm(agora)} · ${esc(s.nome)}</small>
+   <h1>Feitos: ${n.ok} de ${ESP.length}</h1><div class="sub">${n.bad} em falta · ${n.warn} incompletos/problema · ${n.pend} ainda no prazo</div></header>
+  <div style="padding:12px 20px 0;display:flex;gap:6px;flex-wrap:wrap">
+   <span class="pill p-ok">● Feito ${n.ok}</span><span class="pill p-bad">● Em falta ${n.bad}</span><span class="pill p-warn">▲ Atenção ${n.warn}</span><span class="pill p-pend">○ No prazo ${n.pend}</span></div>
+  <main>
+   ${abertos.length?`<div class="card" style="border-color:#E8CF9E"><b>Problemas por resolver (${abertos.length})</b>
+     ${abertos.map(x=>{const e=espById(x.e);return `<div style="margin-top:10px;font-size:14px;color:var(--warn)">▲ ${esc(e?e.nome+' · '+e.zona:x.e)} — ${esc(x.nota)}<br><span style="color:var(--mut)">${esc(x.n)}, ${esc(x.d.slice(8))}/${esc(x.d.slice(5,7))} ${hhmm(x.t)}</span></div>
+     <div style="display:flex;gap:8px;margin-top:6px"><input type="text" id="m_${x._k}" placeholder="Medida corretiva"><button class="btn b-sec b-sm" data-nc="${x._k}">Guardar</button></div>`;}).join('')}</div>`:''}
+   ${ZONAS.map(z=>{const xs=ests.filter(x=>x.e.zona===z);const bad=xs.filter(x=>x.st==='bad'||x.st==='warn');
+     return `<div class="card"><div class="row" style="font-weight:700"><span>${z}</span>${bad.length?`<span class="s-bad">${bad.length} por ver</span>`:`<span class="s-ok">✓ ${xs.every(x=>x.st==='ok')?'completo':'no prazo'}</span>`}</div>
+     ${xs.filter(x=>x.st!=='ok').map(x=>`<div class="sp s-${x.st}"><span>${x.st==='bad'?'✕':x.st==='warn'?'▲':'○'} ${esc(x.e.nome)}</span><span>${!x.meus.length?'prazo '+TIPOS[x.e.tipo].prazo+':00':x.falta.length?x.falta.length+' tarefa(s) por fazer':'problema'}</span></div>`).join('')}</div>`;}).join('')}
+   <div class="err" id="terr"></div>
+  </main>
+  <div class="foot">
+   ${val&&val[tAnt]?`<div class="note">Turno da ${TURNO[tAnt]} validado por ${esc(val[tAnt].n)} às ${hhmm(val[tAnt].t)}</div>`:`<button class="btn b-main" id="bVal">Validar turno da ${TURNO[tAnt]}</button>`}
+   <a class="btn b-sec" href="?v=turno" style="line-height:46px">Atualizar</a>
+   <div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  document.querySelectorAll('[data-nc]').forEach(b=>b.onclick=async()=>{const k=b.dataset.nc;const m=$('#m_'+k).value.trim();if(!m)return;
+    try{await fbPatch('limpeza/nc/'+k,{medida:m,mk:s.k,mn:s.nome,mt:NOW});vTurno();}catch(e){$('#terr').textContent=e.message;}});
+  const bv=$('#bVal');if(bv)bv.onclick=async()=>{try{await fbPut('limpeza/val/'+dk+'/'+tAnt,{k:s.k,n:s.nome,t:NOW});vTurno();}catch(e){$('#terr').textContent=e.message;}};
+}
+
+/* ======================= 3. DIREÇÃO — FIM DO DIA ======================= */
+async function vDia(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Resumo do dia','encarregada');
+  const sel=new URLSearchParams(location.search).get('d');
+  const agora=new Date();const dk=sel||dkey(agora);
+  const ref=dk===dkey(agora)?agora:new Date(dk+'T23:59:00');
+  const [regs,nc,val]=await Promise.all([regsDoDia(dk),ncs(),fbGet('limpeza/val/'+dk).catch(()=>null)]);
+  const ests=ESP.map(e=>({e,...estadoEsp(e,regs,ref,dk)}));
+  let dev=0,feit=0;ests.forEach(x=>{const d=tarefasDia(x.e).length;dev+=d;feit+=Math.min(d,tarefasDia(x.e).filter(t=>x.feitas.has(t.id)).length);});
+  const pct=dev?Math.round(feit*100/dev):0;
+  const falhas=ests.filter(x=>x.st==='bad').length;
+  const abertos=nc.filter(x=>!x.medida);
+  const nval=val?Object.keys(val).length:0;
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header class="dark"><small>Resumo do dia · ${dk.split('-').reverse().join('/')}</small><h1>Cumprido: ${pct}%</h1>
+   <div class="sub">${feit} de ${dev} tarefas registadas</div></header>
+  <div style="padding:14px 20px 0" class="grid3">
+   <div class="kpi"><b class="s-ok">${nval}/3</b><span>turnos validados</span></div>
+   <div class="kpi"><b class="s-bad">${falhas}</b><span>espaços em falta</span></div>
+   <div class="kpi"><b class="s-warn">${abertos.length}</b><span>problemas abertos</span></div></div>
+  <main>
+   <div class="row"><input type="date" id="dsel" value="${dk}" aria-label="Escolher dia"></div>
+   <div class="card">${ZONAS.map(z=>{const xs=ests.filter(x=>x.e.zona===z);let d=0,f=0;xs.forEach(x=>{const t=tarefasDia(x.e);d+=t.length;f+=t.filter(y=>x.feitas.has(y.id)).length;});
+     const p=d?Math.round(f*100/d):0;const nb=xs.filter(x=>x.st==='bad').length,nw=xs.filter(x=>x.st==='warn').length;
+     return `<div class="sp" style="border-bottom:1px solid #ECEFEE;padding:9px 0;font-size:15px"><span>${z}</span><span class="${nb?'s-bad':nw?'s-warn':'s-ok'}" style="font-weight:600">${p}%${nb?' · '+nb+' falha(s)':''}${nw?' · '+nw+' atenção':''}</span></div>`;}).join('')}</div>
+   ${abertos.map(x=>{const e=espById(x.e);return `<div class="note">Problema aberto: ${esc(e?e.nome:x.e)} — ${esc(x.nota)} (${esc(x.n)}, ${esc(x.d.split('-').reverse().join('/'))})</div>`;}).join('')}
+   <div class="card"><b>Exportar folhas do mês</b><div style="display:flex;gap:8px;margin-top:8px"><input type="month" id="msel" value="${dk.slice(0,7)}" aria-label="Mês"><a class="btn b-main b-sm" id="bExp" href="#" style="line-height:44px">PDF</a></div>
+   <div class="hint" style="text-align:left;margin-top:6px">Abre as folhas no formato das Checklists Mensais. No ecrã seguinte: Imprimir → Guardar como PDF.</div></div>
+  </main>
+  <div class="foot"><a class="btn b-sec" href="?v=turno" style="line-height:46px">Ver painel por espaço</a><div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  $('#dsel').onchange=e=>{location.search='?v=dia&d='+e.target.value;};
+  $('#bExp').onclick=e=>{e.preventDefault();location.search='?v=exp&m='+$('#msel').value;};
+}
+
+/* ======================= 4. EXPORTAÇÃO MENSAL (modelo Checklists Mensais) ======================= */
+async function vExp(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Exportar mês','encarregada');
+  const m=new URLSearchParams(location.search).get('m')||dkey(new Date()).slice(0,7);
+  const [y,mm]=m.split('-').map(Number);const nd=new Date(y,mm,0).getDate();
+  const hoje=dkey(new Date());
+  const regs=await regsPeriodo(m+'-01',m+'-'+pad(nd));
+  const nc=(await ncs()).filter(x=>x.d.startsWith(m));
+  const val=await fbGet('limpeza/val','orderBy=%22$key%22&startAt=%22'+m+'-01%22&endAt=%22'+m+'-'+pad(nd)+'%22').catch(()=>null)||{};
+  const dias=[...Array(nd)].map((_,i)=>m+'-'+pad(i+1));
+  const ks=Object.keys(regs).sort();const ini0=ks[0]||'9999'; // antes do 1.º registo do sistema não se marca falha
+  const falhou=d=>d<hoje&&d>=ini0;
+  const mesNome=new Date(y,mm-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+  const hd=`<div class="hd">Casa dos Sonhos – Residência Sénior | Plano de Higienização v2.0 | Registo digital CuidarBem (hora do servidor) | exportado ${new Date().toLocaleString('pt-PT')}</div>`;
+  // célula: iniciais de quem fez a tarefa t no espaço e no dia d
+  const cel=(espIds,tid,d)=>{const rs=(regs[d]||[]).filter(r=>espIds.includes(r.e)&&(r.tf||[]).includes(tid));
+    if(rs.length)return `<td>${[...new Set(rs.map(r=>r.ini||ini(r.n)))].join(' ')}</td>`;
+    return falhou(d)?`<td class="f">✕</td>`:'<td></td>';};
+  const semanas=[];for(let i=0;i<nd;i+=7)semanas.push(dias.slice(i,i+7));
+  const celPer=(espIds,tid)=>semanas.map(w=>{const rs=w.flatMap(d=>(regs[d]||[]).filter(r=>espIds.includes(r.e)&&(r.tf||[]).includes(tid)).map(r=>({d,r})));
+    return `<td colspan="1">${rs.length?esc(rs[0].d.slice(8)+' / '+(rs[0].r.ini||ini(rs[0].r.n))):''}</td>`;}).join('');
+  const valRow=`<tr><td class="t"><b>VALIDAÇÃO DA ENCARREGADA (turnos)</b></td><td class="pr"></td>${dias.map(d=>`<td>${val[d]?Object.keys(val[d]).length:''}</td>`).join('')}</tr>`;
+  const folha=(titulo,espIds,tipo,extra='')=>{const tp=TIPOS[tipo];const dd=tp.tar.filter(t=>t.per==='d'),pp=tp.tar.filter(t=>t.per!=='d');
+    return `<div class="sheet">${hd}<h2>CHECKLIST DE HIGIENIZAÇÃO – ${esc(titulo.toUpperCase())}</h2>
+    <div class="meta"><span>Mês / Ano: <b>${esc(mesNome)}</b></span><span>Iniciais = quem registou · ✕ = sem registo${extra}</span></div>
+    <table><tr><th style="width:150px">TAREFA DIÁRIA</th><th style="width:80px">PRODUTO</th>${dias.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+    ${dd.map(t=>`<tr><td class="t">${esc(t.t)}</td><td class="pr">${esc(t.p)}</td>${dias.map(d=>cel(espIds,t.id,d)).join('')}</tr>`).join('')}${valRow}</table>
+    ${pp.length?`<table style="margin-top:6px"><tr><th style="width:150px">TAREFA SEMANAL / MENSAL</th><th style="width:80px">PRODUTO</th>${semanas.map((_,i)=>`<th>Semana ${i+1} (dia / iniciais)</th>`).join('')}</tr>
+    ${pp.map(t=>`<tr><td class="t">${esc(t.t)}${t.per==='m'?' (mensal)':''}</td><td class="pr">${esc(t.p)}</td>${celPer(espIds,t.id)}</tr>`).join('')}
+    <tr><td class="t"><b>VERIFICAÇÃO DA DIRETORA TÉCNICA</b></td><td class="pr">Rubrica semanal</td>${semanas.map(()=>'<td style="height:22px"></td>').join('')}</tr></table>`:''}</div>`;};
+  // Quartos: grelha quarto × dia (iniciais quando todas as tarefas diárias foram feitas; ½ quando incompleto)
+  const qd=TIPOS.Q.tar.filter(t=>t.per==='d').map(t=>t.id);
+  const quartos=`<div class="sheet">${hd}<h2>CHECKLIST DE HIGIENIZAÇÃO – QUARTOS (com WC)</h2>
+   <div class="meta"><span>Mês / Ano: <b>${esc(mesNome)}</b></span><span>Iniciais = limpeza diária completa (quarto + WC) · ½ = incompleto · ✕ = sem registo</span></div>
+   <table><tr><th style="width:90px">QUARTO</th>${dias.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+   ${ESP.filter(e=>e.tipo==='Q').map(e=>`<tr><td class="t" style="width:90px">${esc(e.nome)} <small>(${esc(e.zona)})</small></td>${dias.map(d=>{const rs=(regs[d]||[]).filter(r=>r.e===e.id);
+     if(!rs.length)return falhou(d)?'<td class="f">✕</td>':'<td></td>';const f=new Set(rs.flatMap(r=>r.tf||[]));const ok=qd.every(t=>f.has(t));
+     return ok?`<td>${[...new Set(rs.map(r=>r.ini||ini(r.n)))].join(' ')}</td>`:'<td class="f">½</td>';}).join('')}</tr>`).join('')}</table></div>
+   ${folha('Quartos – tarefas periódicas',ESP.filter(e=>e.tipo==='Q').map(e=>e.id),'Q').replace(/<table><tr><th style="width:150px">TAREFA DIÁRIA[\s\S]*?<\/table>/,'')}`;
+  const ncPag=`<div class="sheet">${hd}<h2>NÃO CONFORMIDADES E MEDIDAS CORRETIVAS – ${esc(mesNome.toUpperCase())}</h2>
+   <table><tr><th style="width:30px">N.º</th><th style="width:70px">Data/hora</th><th style="width:110px">Espaço</th><th>Descrição</th><th style="width:110px">Registado por</th><th>Medida corretiva</th><th style="width:110px">Por / quando</th></tr>
+   ${nc.length?nc.sort((a,b)=>a.t-b.t).map((x,i)=>{const e=espById(x.e);return `<tr><td>${i+1}</td><td>${esc(x.d.split('-').reverse().join('/'))} ${hhmm(x.t)}</td><td>${esc(e?e.nome+' '+e.zona:x.e)}</td><td class="t">${esc(x.nota)}</td><td>${esc(x.n)}</td><td class="t">${esc(x.medida||'— em aberto —')}</td><td>${x.medida?esc(x.mn)+' '+new Date(x.mt).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</td></tr>`;}).join(''):'<tr><td colspan="7">Sem não conformidades registadas.</td></tr>'}</table>
+   <p style="margin-top:14px">Visto da Diretora Técnica: ______________________________ Data: ____/____/______</p></div>`;
+  const ids=t=>ESP.filter(e=>e.tipo===t).map(e=>e.id);
+  $('#app').className='exp';
+  $('#app').innerHTML=`<div class="noprint" style="padding:12px;display:flex;gap:8px;background:#F6F7F5;position:sticky;top:0"><button class="btn b-main b-sm" onclick="print()">Imprimir / Guardar PDF</button><a class="btn b-sec b-sm" href="?v=dia" style="line-height:44px">Voltar</a></div>
+   ${quartos}
+   ${['SP3','SP4','SP5','SP6','SE','RF1','RF2'].map(id=>{const e=espById(id);return folha('Áreas comuns – '+e.nome+(e.tipo==='C'&&e.zona.startsWith('Piso')?' '+e.zona:''),[id],'C');}).join('')}
+   ${folha('Cozinha e copa',['CZ'],'K')}${folha('Enfermaria',['EN'],'E')}${folha('Lavandaria',['LV'],'L')}
+   ${['GT','SR','GD'].map(id=>folha(espById(id).nome,[id],'G')).join('')}
+   ${[3,4,5,6].map(p=>folha('Equipamentos de apoio – Piso '+p,['EQ'+p],'A')).join('')}
+   ${ncPag}`;
+}
+
+/* ======================= 5. FOLHA DE QR CODES ======================= */
+async function vQR(){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+  $('#app').className='exp';
+  $('#app').innerHTML=`<div class="noprint" style="padding:12px;background:#F6F7F5"><button class="btn b-main b-sm" onclick="print()">Imprimir QR codes</button> <span class="hint">Recortar e colar à entrada de cada espaço.</span></div>
+  <div class="qrs">${ESP.map(e=>{const q=qrcode(0,'M');q.addData(BASE+'?e='+e.id);q.make();
+    return `<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true}).replace('<svg ','<svg style="width:150px;height:150px" role="img" aria-label="QR '+esc(e.nome)+'" ')}<b>${esc(e.nome)}</b><small>${esc(e.zona)} · Registo de limpeza</small></div>`;}).join('')}</div>`;
+}
+
+/* ======================= MENU / ROUTER ======================= */
+function vMenu(){
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Casa dos Sonhos</small><h1>Registos de limpeza</h1><div class="sub">Lê o QR do espaço para registar</div></header>
+  <main><a class="btn b-main" href="?v=turno" style="line-height:54px">Encarregada · entrada de turno</a>
+  <a class="btn b-main" href="?v=dia" style="line-height:54px">Direção · resumo do dia e PDF</a>
+  <a class="btn b-sec" href="?v=qr" style="line-height:46px">Imprimir QR codes</a></main>`;
+}
+async function route(){
+  try{
+    await fbReady;
+    const p=new URLSearchParams(location.search);
+    if(p.get('e'))return await vRegisto(p.get('e').toUpperCase());
+    const v=p.get('v');
+    if(v==='turno')return await vTurno();
+    if(v==='dia')return await vDia();
+    if(v==='exp')return await vExp();
+    if(v==='qr')return await vQR();
+    vMenu();
+  }catch(e){$('#app').innerHTML=`<div class="done"><div class="big" style="color:#C62828">!</div><div>${esc(e.message)}</div><button class="btn b-sec" style="max-width:240px" onclick="route()">Tentar outra vez</button></div>`;}
+}
+route();
+</script>
+</body>
+</html>
