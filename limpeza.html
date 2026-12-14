@@ -365,12 +365,30 @@ async function vDia(){
      return `<div class="sp" style="border-bottom:1px solid #ECEFEE;padding:9px 0;font-size:15px"><span>${z}</span><span class="${nb?'s-bad':nw?'s-warn':'s-ok'}" style="font-weight:600">${p}%${nb?' · '+nb+' falha(s)':''}${nw?' · '+nw+' atenção':''}</span></div>`;}).join('')}</div>
    ${abertos.map(x=>{const e=espById(x.e);return `<div class="note">Problema aberto: ${esc(e?e.nome:x.e)} — ${esc(x.nota)} (${esc(x.n)}, ${esc(x.d.split('-').reverse().join('/'))})</div>`;}).join('')}
    <div class="card"><b>Exportar folhas do mês</b><div style="display:flex;gap:8px;margin-top:8px"><input type="month" id="msel" value="${dk.slice(0,7)}" aria-label="Mês"><a class="btn b-main b-sm" id="bExp" href="#" style="line-height:44px">PDF</a></div>
-   <div class="hint" style="text-align:left;margin-top:6px">Abre as folhas no formato das Checklists Mensais. No ecrã seguinte: Imprimir → Guardar como PDF.</div></div>
+   <a class="btn b-sec" id="bXls" href="#" style="line-height:44px;margin-top:8px">Excel do mês</a>
+   <div class="hint" style="text-align:left;margin-top:6px">PDF no formato das Checklists Mensais (Imprimir → Guardar como PDF). O arquivo mensal é também gerado automaticamente no dia 1.</div></div>
   </main>
   <div class="foot"><a class="btn b-sec" href="?v=turno" style="line-height:46px">Ver painel por espaço</a><div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
   $('#troca').onclick=e=>{e.preventDefault();sair();};
   $('#dsel').onchange=e=>{location.search='?v=dia&d='+e.target.value;};
   $('#bExp').onclick=e=>{e.preventDefault();location.search='?v=exp&m='+$('#msel').value;};
+  $('#bXls').onclick=async e=>{e.preventDefault();e.target.textContent='A preparar…';try{await excelLimpeza($('#msel').value);}catch(er){alert(er.message);}e.target.textContent='Excel do mês';};
+}
+async function excelLimpeza(m){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const [y,mm]=m.split('-').map(Number);const nd=new Date(y,mm,0).getDate();
+  const [R,nc]=await Promise.all([regsPeriodo(m+'-01',m+'-'+pad(nd)),ncs()]);
+  const tn={};Object.values(TIPOS).forEach(tp=>tp.tar.forEach(t=>tn[t.id]=t.t));
+  const L=[['Data','Hora','Turno','Espaço','Zona','Tarefa','Estado','Registado por','Problema']];
+  Object.keys(R).sort().forEach(d=>R[d].sort((a,b)=>a.t-b.t).forEach(r=>{const e=espById(r.e)||{nome:r.e,zona:''};
+    (r.tf||[]).forEach(t=>L.push([d.split('-').reverse().join('/'),hhmm(r.t),TURNO[r.turno]||'',e.nome,e.zona,tn[t]||t,'Feito',r.n,r.prob?r.nota:'']));
+    (r.falta||[]).forEach(t=>L.push([d.split('-').reverse().join('/'),hhmm(r.t),TURNO[r.turno]||'',e.nome,e.zona,tn[t]||t,'Não feito',r.n,r.prob?r.nota:'']));}));
+  const N=[['Data','Hora','Espaço','Descrição','Registado por','Medida corretiva','Por']];
+  nc.filter(x=>x.d.startsWith(m)).sort((a,b)=>a.t-b.t).forEach(x=>{const e=espById(x.e);N.push([x.d.split('-').reverse().join('/'),hhmm(x.t),e?e.nome+' '+e.zona:x.e,x.nota,x.n,x.medida||'em aberto',x.mn||'']);});
+  const wb=XLSX.utils.book_new();const w1=XLSX.utils.aoa_to_sheet(L),w2=XLSX.utils.aoa_to_sheet(N);
+  w1['!cols']=[{wch:11},{wch:6},{wch:7},{wch:22},{wch:13},{wch:44},{wch:10},{wch:22},{wch:40}];w2['!cols']=[{wch:11},{wch:6},{wch:24},{wch:50},{wch:22},{wch:50},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,w1,'Registos');XLSX.utils.book_append_sheet(wb,w2,'Não conformidades');
+  XLSX.writeFile(wb,`Limpeza_CDS_${m}.xlsx`);
 }
 
 /* ======================= 4. EXPORTAÇÃO MENSAL (modelo Checklists Mensais) ======================= */

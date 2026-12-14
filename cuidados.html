@@ -344,24 +344,50 @@ async function vDia(){
   <main><input type="date" id="dsel" value="${dk}" aria-label="Escolher dia">
    <div class="card">${['M','T','N'].map(t=>`<div class="sp" style="font-size:15px;padding:8px 0"><span>Turno da ${TURNO[t]}</span><span class="${porT[t][0]<porT[t][1]?'s-bad':'s-ok'}" style="font-weight:600">${porT[t][0]} / ${porT[t][1]}</span></div>`).join('')}</div>
    <div class="card"><b>Ocorrências do dia (${ocsDia.length})</b>${ocsDia.map(o=>`<div class="sp s-warn"><span>${esc(o.nome)} — ${esc(o.txt)}</span><span>${hhmm(o.t)}</span></div>`).join('')||'<div class="sp s-pend">Nenhuma</div>'}</div>
-   <div class="card"><b>Registo mensal por utente (PDF)</b><div style="display:flex;gap:8px;margin-top:8px"><input type="month" id="msel" value="${dk.slice(0,7)}" aria-label="Mês"><a class="btn b-main b-sm" id="bExp" href="#">PDF</a></div>
-   <div class="hint" style="text-align:left;margin-top:6px">Uma folha por utente, com todos os dias do mês. No ecrã seguinte: Imprimir → Guardar como PDF.</div></div></main>
+   <div class="card"><b>Exportar registos</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><label style="font-size:12px;color:var(--mut)">De<input type="date" id="xde" value="${dk.slice(0,8)}01"></label><label style="font-size:12px;color:var(--mut)">Até<input type="date" id="xate" value="${dk}"></label></div>
+    <select id="xu" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px" aria-label="Utente"><option value="">Todos os utentes</option>${U.map(u=>`<option value="${u.id}">q.${esc(u.quarto)} · ${esc(u.nome)}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;margin-top:8px"><a class="btn b-main b-sm" id="bExp" href="#" style="flex:1">PDF</a><a class="btn b-sec b-sm" id="bXls" href="#" style="flex:1">Excel</a></div>
+    <div class="hint" style="text-align:left;margin-top:6px">PDF: uma folha por utente. No ecrã seguinte: Imprimir → Guardar como PDF. O arquivo mensal completo é também gerado automaticamente no dia 1.</div></div></div></main>
   <div class="foot"><a class="btn b-sec" href="?v=turno">Painel do turno</a><div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
   $('#troca').onclick=e=>{e.preventDefault();sair();};
   $('#dsel').onchange=e=>{location.search='?v=dia&d='+e.target.value;};
-  $('#bExp').onclick=e=>{e.preventDefault();location.search='?v=exp&m='+$('#msel').value;};
+  const xq=()=>'&de='+$('#xde').value+'&ate='+$('#xate').value+($('#xu').value?'&u='+$('#xu').value:'');
+  $('#bExp').onclick=e=>{e.preventDefault();location.search='?v=exp'+xq();};
+  $('#bXls').onclick=async e=>{e.preventDefault();e.target.textContent='A preparar…';try{await excelCuidados($('#xde').value,$('#xate').value,$('#xu').value,U);}catch(er){alert(er.message);}e.target.textContent='Excel';};
+}
+async function excelCuidados(de,ate,uid,U){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const [R,oc]=await Promise.all([regsPeriodo(de,ate),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const linhas=[['Data','Turno','Hora','Quarto','Utente','Cuidado','Registo','Registado por','Observações']];
+  Object.keys(R).sort().forEach(d=>R[d].sort((a,b)=>a.t-b.t).forEach(r=>{if(uid&&String(r.uid)!==uid)return;
+    const its=Object.entries(r.it||{});
+    its.forEach(([k,v])=>{const [cid,h]=k.split('@');const c=CBYID[cid];linhas.push([d.split('-').reverse().join('/'),TURNO[r.turno],hhmm(r.t),r.q,r.nome,(c?c.nome:cid)+(h!==undefined?' '+pad(h)+'h':''),v,r.n,'']);});
+    if(r.obs)linhas.push([d.split('-').reverse().join('/'),TURNO[r.turno],hhmm(r.t),r.q,r.nome,'Observação','',r.n,r.obs]);}));
+  const oL=[['Data','Hora','Quarto','Utente','Ocorrência','Registado por','Visto por']];
+  (oc?Object.values(oc):[]).filter(o=>o.d>=de&&o.d<=ate&&(!uid||String(o.uid)===uid)).sort((a,b)=>a.t-b.t).forEach(o=>oL.push([o.d.split('-').reverse().join('/'),hhmm(o.t),o.q,o.nome,o.txt,o.n,o.visto||'']));
+  const wb=XLSX.utils.book_new();
+  const w1=XLSX.utils.aoa_to_sheet(linhas);w1['!cols']=[{wch:11},{wch:7},{wch:6},{wch:6},{wch:38},{wch:28},{wch:18},{wch:22},{wch:40}];
+  const w2=XLSX.utils.aoa_to_sheet(oL);w2['!cols']=[{wch:11},{wch:6},{wch:6},{wch:38},{wch:60},{wch:22},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,w1,'Registos');XLSX.utils.book_append_sheet(wb,w2,'Ocorrências');
+  const u=uid?U.find(x=>String(x.id)===uid):null;
+  XLSX.writeFile(wb,`Cuidados_CDS_${de}_a_${ate}${u?'_'+u.nome.split(' ')[0]+'_'+u.nome.split(' ').slice(-1)[0]:''}.xlsx`);
 }
 
 /* ======================= 5. PDF MENSAL POR UTENTE ======================= */
 async function vExp(){
   const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Exportar','encarregada');
-  const m=new URLSearchParams(location.search).get('m')||dkey(new Date()).slice(0,7);
+  const p=new URLSearchParams(location.search);
+  const m=p.get('m')||dkey(new Date()).slice(0,7);
   const [y,mm]=m.split('-').map(Number);const nd=new Date(y,mm,0).getDate();
-  const dias=[...Array(nd)].map((_,i)=>m+'-'+pad(i+1));
-  const [U,P,R,oc]=await Promise.all([utentes(),planos(),regsPeriodo(m+'-01',m+'-'+pad(nd)),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const de=p.get('de')||m+'-01',ate=p.get('ate')||m+'-'+pad(nd);const soU=p.get('u');
+  const dias=[];for(let d=new Date(de+'T12:00:00');dkey(d)<=ate;d.setDate(d.getDate()+1))dias.push(dkey(d));
+  const [U0,P,R,oc]=await Promise.all([utentes(),planos(),regsPeriodo(de,ate),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const U=soU?U0.filter(u=>String(u.id)===soU):U0;
   const ks=Object.keys(R).sort();const ini0=ks[0]||'9999';const hoje=diaTurno(new Date());
   const FD={};dias.forEach(d=>FD[d]=indexar(R[d]||[]));
-  const mesNome=new Date(y,mm-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+  const fmt=d=>d.split('-').reverse().join('/');
+  const mesNome=(de.slice(8)==='01'&&ate===m+'-'+pad(nd)&&de.slice(0,7)===m)?new Date(y,mm-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'}):fmt(de)+' a '+fmt(ate);
   const quem=new Set();
   const folha=u=>{const linhas=[];
     ['M','T','N'].forEach(t=>planoDe(u.id,P).forEach(c=>{if(c.horas){if((c.horas[t]||[]).length)linhas.push({c,t,hs:c.horas[t]});}else if(c.t===t)linhas.push({c,t});}));
@@ -370,12 +396,12 @@ async function vExp(){
         return n===l.hs.length?`<td>${n}/${l.hs.length}</td>`:(d<hoje&&d>=ini0)?`<td class="f">${n}/${l.hs.length}</td>`:`<td>${n||''}</td>`;}
       const r=f[l.c.id];if(r){if(l.c.vit)return `<td title="${esc(r.v)}">✓</td>`;return `<td class="${MAU.has(r.v)?'f':''}">${esc(ABR[r.v]||r.v.slice(0,2))}</td>`;}
       return (d<hoje&&d>=ini0)?'<td class="f">✕</td>':'<td></td>';};
-    const ocU=oc?Object.values(oc).filter(o=>o.uid===u.id&&o.d.startsWith(m)).sort((a,b)=>a.t-b.t):[];
+    const ocU=oc?Object.values(oc).filter(o=>o.uid===u.id&&o.d>=de&&o.d<=ate).sort((a,b)=>a.t-b.t):[];
     const sv=[];dias.forEach(d=>{const f=(FD[d][u.id]||{}).M||{};if(f.sv)sv.push(d.slice(8)+': '+f.sv.v+' ('+f.sv.ini+')');});
     return `<div class="sheet"><div class="hd">Casa dos Sonhos – Residência Sénior | Registo diário de cuidados | CuidarBem (hora do servidor) | exportado ${new Date().toLocaleString('pt-PT')}</div>
     <h2>REGISTO DE CUIDADOS – ${esc(u.nome.toUpperCase())}</h2>
-    <div class="meta"><span>Quarto ${esc(u.quarto)} · ${esc(u.piso)}</span><span>Mês: <b>${esc(mesNome)}</b></span></div>
-    <table><tr><th style="width:118px">CUIDADO</th><th style="width:22px">Turno</th>${dias.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+    <div class="meta"><span>Quarto ${esc(u.quarto)} · ${esc(u.piso)}</span><span>Período: <b>${esc(mesNome)}</b></span></div>
+    <table><tr><th style="width:118px">CUIDADO</th><th style="width:22px">Turno</th>${dias.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr>
     ${linhas.map(l=>`<tr><td class="t">${esc(l.c.nome)}${l.hs?' ('+l.hs.map(h=>pad(h)).join('/')+'h)':''}</td><td>${l.t}</td>${dias.map(d=>cel(l,d)).join('')}</tr>`).join('')}</table>
     ${sv.length?`<p style="margin:4px 0"><b>Sinais vitais:</b> ${esc(sv.join(' | '))}</p>`:''}
     <p style="margin:4px 0"><b>Ocorrências / observações:</b> ${ocU.length?esc(ocU.map(o=>o.d.slice(8)+'/'+o.d.slice(5,7)+' '+hhmm(o.t)+' '+o.txt+' ('+o.n+')').join(' | ')):'—'}</p>
