@@ -254,6 +254,13 @@ async function vRegisto(id){
   const esp=espById(id);
   if(!esp){$('#app').innerHTML=`<div class="done"><div class="big">?</div><div>Código QR desconhecido (${esc(id)}).</div></div>`;return;}
   const s=getSes();if(!s)return ecraPin(esp.nome+(esp.tipo==='Q'?' · '+esp.zona:''));
+  if(esp.tipo==='Q'&&new URLSearchParams(location.search).get('m')!=='l'){
+    $('#app').className='wrap';
+    $('#app').innerHTML=`<header><small>CuidarBem · ${esc(s.nome)}</small><h1>${esc(esp.nome)} · ${esc(esp.zona)}</h1><div class="sub">O que vais registar?</div></header>
+    <main style="gap:14px;padding-top:24px"><a class="btn b-main" style="height:90px;line-height:90px;font-size:21px;background:#1B2A2F" href="cuidados.html?q=${esp.id.slice(1)}">Cuidados aos utentes</a>
+    <a class="btn b-main" style="height:90px;line-height:90px;font-size:21px" href="?e=${esp.id}&m=l">Limpeza do quarto</a>
+    <div class="hint">${esc(s.nome)} · <a href="#" id="troca">não és tu?</a></div></main>`;
+    $('#troca').onclick=e=>{e.preventDefault();sair();};return;}
   const agora=new Date(),dk=dkey(agora);
   const regs=await regsDoDia(dk);
   const est=estadoEsp(esp,regs,agora,dk);
@@ -451,7 +458,7 @@ async function vQR(){
   $('#app').className='exp';
   $('#app').innerHTML=`<div class="noprint" style="padding:12px;background:#F6F7F5"><button class="btn b-main b-sm" onclick="print()">Imprimir QR codes</button> <span class="hint">Recortar e colar à entrada de cada espaço.</span></div>
   <div class="qrs">${ESP.map(e=>{const q=qrcode(0,'M');q.addData(BASE+'?e='+e.id);q.make();
-    return `<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true}).replace('<svg ','<svg style="width:150px;height:150px" role="img" aria-label="QR '+esc(e.nome)+'" ')}<b>${esc(e.nome)}</b><small>${esc(e.zona)} · Registo de limpeza</small></div>`;}).join('')}</div>`;
+    return `<div class="qr">${q.createSvgTag({cellSize:4,margin:2,scalable:true}).replace('<svg ','<svg style="width:150px;height:150px" role="img" aria-label="QR '+esc(e.nome)+'" ')}<b>${esc(e.nome)}</b><small>${esc(e.zona)} · ${e.tipo==='Q'?'Cuidados e limpeza':'Registo de limpeza'}</small></div>`;}).join('')}</div>`;
 }
 
 /* ======================= MENU / ROUTER ======================= */

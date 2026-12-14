@@ -240,7 +240,7 @@ async function vQuarto(q){
     <div class="it"><div class="lb">Observações / ocorrência</div><textarea id="obs_${u.id}" rows="2" placeholder="Opcional. Ex.: pele avermelhada no sacro, recusou medicação…"></textarea></div></div>`;};
   $('#app').className='wrap';
   $('#app').innerHTML=`<header><small>CuidarBem · Cuidados · turno da ${TURNO[t]}</small><h1>Quarto ${esc(q)}</h1>
-   <div class="sub">${esc(s.nome)} · <a href="#" id="troca">não és tu?</a> · <a href="limpeza.html?e=Q${esc(q)}">limpeza do quarto</a></div></header>
+   <div class="sub">${esc(s.nome)} · <a href="#" id="troca">não és tu?</a> · <a href="limpeza.html?e=Q${esc(q)}&m=l">limpeza do quarto</a></div></header>
    <main>${doQuarto.map(card).join('')}<div class="err" id="rerr"></div></main>
    <div class="foot"><button class="btn b-ok" id="bGrava">Gravar registo</button><div class="hint">Só grava o que marcaste. A hora é a do servidor.</div></div>`;
   $('#troca').onclick=e=>{e.preventDefault();sair();};
@@ -267,7 +267,7 @@ async function vQuarto(q){
           txt:[...Object.entries(l.it).filter(([k,v])=>MAU.has(v)).map(([k,v])=>(CBYID[k.split('@')[0]]||{}).nome+': '+v),l.obs].filter(Boolean).join(' · '),visto:''});
       }
       $('#app').innerHTML=`<div class="done"><div class="big">✓</div><h1 style="margin:0">Registado</h1><div>Quarto ${esc(q)} · ${esc(s.nome)}</div>
-        <a class="btn b-sec" style="max-width:280px" href="limpeza.html?e=Q${esc(q)}">Registar a limpeza deste quarto</a></div>`;
+        <a class="btn b-sec" style="max-width:280px" href="limpeza.html?e=Q${esc(q)}&m=l">Registar a limpeza deste quarto</a></div>`;
     }catch(e){$('#rerr').textContent=e.message+' — tenta outra vez.';$('#bGrava').disabled=false;}
   };
 }
