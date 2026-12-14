@@ -2085,6 +2085,8 @@ async function loadFB(){
   const erx=await fbG('estetica_restricoes');if(erx)DB.esteticaRestricoes=erx;
   const epd=await fbG('estetica_pendentes');if(epd)DB.esteticaPendentes=epd;
   const lsx=await fbG('limpeza_sel');if(lsx)DB.limpezaSel=lsx;
+  // Utentes vindos do MySenior (via Hub), se estiver ligado para a residência
+  try{ await syncUtentesMySenior(); }catch(e){ console.warn('[CuidarBem] MySenior:',e); }
   // Load utentes badges from Firebase
   const ub=await fbG('utentes_badges');
   if(ub&&Array.isArray(ub)){
@@ -2114,6 +2116,55 @@ async function loadFB(){
     });
   }
   son(); rAll();
+}
+// ===== UTENTES DO MYSENIOR (via Hub) =====
+// O MySenior é a lista oficial. Quando está ligado (Configurações → Utentes do MySenior),
+// a lista fixa desta residência é substituída pela do MySenior: quem já existia mantém
+// id, foto, etiquetas e notas; quem entrou aparece; quem saiu desaparece.
+const HUB_URL='https://faturasai-production.up.railway.app';
+let MSYNC={flags:{},estado:{}};
+function _msNorm(n){return String(n||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(p=>p&&!['de','da','do','dos','das','e'].includes(p));}
+function _msMesmoNome(a,b){const ta=_msNorm(a),tb=_msNorm(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;
+  if(ta[0]!==tb[0]||ta[ta.length-1]!==tb[tb.length-1])return false;const sa=new Set(ta),sb=new Set(tb);let i=0;sa.forEach(x=>{if(sb.has(x))i++;});return i/Math.min(sa.size,sb.size)>=0.8;}
+function _msPiso(z){const m=String(z||'').match(/\d+/);return m?'Piso '+m[0]:(z||'Piso ?');}
+async function _msBuscar(rid){
+  const tok=window._fbLoaded&&firebase.auth().currentUser?await firebase.auth().currentUser.getIdToken():_authToken;
+  const r=await fetch(`${HUB_URL}/api/cuidarbem/utentes?res=${rid}`,{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok)throw new Error('Hub '+r.status);return r.json();}
+async function syncUtentesMySenior(){
+  const fl=await fbG('msync');MSYNC.flags=fl||{};
+  const rids=Object.keys(MSYNC.flags).filter(k=>MSYNC.flags[k]===true);
+  for(const rid of rids){
+    if(ses&&ses.role!=='adm'&&ses.rid&&ses.rid!==rid)continue;
+    let d;try{d=await _msBuscar(rid);}catch(e){MSYNC.estado[rid]={erro:e.message};continue;}
+    const lista=d.utentes||[];const atuais=S.utentes.filter(u=>u.res===rid);
+    // proteção: uma exportação vazia ou partida não apaga a lista
+    if(!lista.length||(atuais.length>5&&lista.length<atuais.length*0.5)){MSYNC.estado[rid]={erro:'Exportação do MySenior incompleta ('+lista.length+' utentes) — mantive a lista atual',exportado_em:d.exportado_em};continue;}
+    const usados=new Set();const nova=[];
+    lista.forEach(m=>{
+      const ex=atuais.find(u=>!usados.has(u.id)&&_msMesmoNome(u.nome,m.nome));
+      if(ex){usados.add(ex.id);nova.push({...ex,quarto:m.quarto||ex.quarto,piso:rid==='r2'?_msPiso(m.zona):(m.zona||ex.piso),ms:m.np||''});}
+      else{const id=100000+(parseInt(m.np,10)||Math.floor(Math.random()*90000));
+        nova.push({id,nome:m.nome,quarto:m.quarto||'',res:rid,piso:rid==='r2'?_msPiso(m.zona):(m.zona||''),idade:'',notas:'',badges:[],av:'av-s',em:'👵',ms:m.np||''});}
+    });
+    const saiu=atuais.filter(u=>!usados.has(u.id)).length;
+    S.utentes=S.utentes.filter(u=>u.res!==rid).concat(nova);
+    MSYNC.estado[rid]={ok:true,exportado_em:d.exportado_em,total:nova.length,removidos:saiu,eventos:d.eventos||[]};
+  }
+}
+function avisosMySenior(){
+  if(!ses||(ses.role!=='adm'&&ses.perfil!=='encarregada'))return;
+  let vistos=[];try{vistos=JSON.parse(localStorage.getItem('cb_ms_vistos')||'[]');}catch(e){}
+  const novos=[];Object.values(MSYNC.estado).forEach(st=>(st.eventos||[]).forEach(ev=>{const k=ev.tipo+ev.nome+ev.detetado_em;if(!vistos.includes(k)){novos.push(ev);vistos.push(k);}}));
+  if(!novos.length)return;
+  const txt=novos.slice(-6).map(ev=>ev.tipo==='entrada'?`🟢 Entrou <strong>${ev.nome}</strong> — quarto ${ev.quarto||'?'}`:ev.tipo==='saida'?`🔴 Saiu <strong>${ev.nome}</strong> (quarto ${ev.quarto||'?'}${ev.motivo?' · '+ev.motivo:''}) — fazer limpeza terminal`:`🔁 <strong>${ev.nome}</strong> mudou do quarto ${ev.quarto_antes||'?'} para o ${ev.quarto||'?'}`).join('<br>');
+  toast(txt);try{localStorage.setItem('cb_ms_vistos',JSON.stringify(vistos.slice(-300)));}catch(e){}
+}
+async function toggleMySenior(rid){
+  const on=!(MSYNC.flags&&MSYNC.flags[rid]===true);
+  if(on&&!confirm('Ligar a lista de utentes ao MySenior?\n\nA partir daqui, quem não estiver ativo no MySenior deixa de aparecer no CuidarBem. Confirma primeiro que o MySenior está atualizado.'))return;
+  MSYNC.flags={...(MSYNC.flags||{}),[rid]:on};await fbS('msync',MSYNC.flags);
+  toast(on?'<strong>Ligado ao MySenior.</strong> A recarregar…':'<strong>Desligado.</strong> A recarregar…');setTimeout(()=>location.reload(),900);
 }
 async function saveConf(){await fbS('config',{res:S.res,aPin:S.aPin});}
 async function seedRot(){
@@ -2245,7 +2296,7 @@ async function doLogin(){
     err.textContent='';
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.add('on');
-    setupSes();loadFB();unlockAudio();startPoll();setTimeout(iniciarSistemaAlertas,1500);actualizarLogos(ses.admRes||ses.rid||"r2");
+    setupSes();loadFB().then(()=>{try{avisosMySenior();}catch(e){}});unlockAudio();startPoll();setTimeout(iniciarSistemaAlertas,1500);actualizarLogos(ses.admRes||ses.rid||"r2");
   }catch(ex){err.textContent='Erro: '+ex.message;console.error(ex);}
 
 }
@@ -3503,6 +3554,12 @@ function rConfig(){
           <input type="color" value="${r.cor}" style="width:30px;height:30px;border:none;border-radius:50%;cursor:pointer;padding:2px" onchange="renCor('${r.id}',this.value)" title="Cor da residência">
           <input type="password" placeholder="Novo PIN geral" maxlength="4" inputmode="numeric" class="fc" style="width:110px" onblur="renPin('${r.id}',this.value)" title="PIN geral da residência">
         </div></div>`).join('')}
+    </div></div>
+    <div class="setS"><div class="setT">Utentes do MySenior</div><div class="setC">
+      ${S.res.map(r=>{const on=MSYNC.flags&&MSYNC.flags[r.id]===true;const st=MSYNC.estado[r.id]||{};
+        return `<div class="setR"><div><div class="setRL">${r.nome}: ${on?'🟢 ligado':'⚪ desligado'}</div>
+        <div class="setRS">${on?(st.ok?`${st.total} utentes ativos · exportação de ${String(st.exportado_em||'').replace('T',' ')}`:(st.erro||'')):'A lista de utentes vem do código da app. Liga só depois de o MySenior estar atualizado.'}</div></div>
+        <button class="btn ${on?'btn-r':'btn-p'} btn-s" onclick="toggleMySenior('${r.id}')">${on?'Desligar':'Ligar'}</button></div>`;}).join('')}
     </div></div>
     <div class="setS"><div class="setT">PIN de Administrador</div><div class="setC">
       <div class="setR"><div><div class="setRL">Alterar PIN</div><div class="setRS">Acesso total ao sistema</div></div>
