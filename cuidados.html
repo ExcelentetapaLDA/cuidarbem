@@ -163,7 +163,7 @@ async function entrar(pin,precisa){
     const c=eq?Object.entries(eq).map(([k,v])=>({...v,_k:k})).find(c=>c.res===RES&&String(c.pin)===pin):null;
     if(!c)throw new Error('PIN não reconhecido. Usa o teu PIN pessoal.');
     const f=String(c.func||'');
-    s={k:c._k,nome:c.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire/i.test(f)?'direcao':'auxiliar'};
+    s={k:c._k,nome:c.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire|t[eé]cnica|coorden/i.test(f)?'direcao':'auxiliar'};
     conta=RES;pass='cb-'+(res&&res.pin)+'-x';
   }
   if(precisa==='encarregada'&&s.perfil==='auxiliar')throw new Error('Esta página é só para Encarregadas e Direção.');

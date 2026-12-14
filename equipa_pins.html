@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuidarBem · Importar PINs pessoais</title>
+<link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F7F5;color:#1B2A2F}
+.wrap{max-width:640px;margin:0 auto;padding:0 0 30px}
+header{background:#1B2A2F;color:#fff;padding:18px 20px}
+header h1{margin:4px 0;font-size:22px}
+main{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #D9DFDD;border-radius:12px;padding:12px 14px}
+textarea,input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid #D9DFDD;border-radius:10px;padding:10px}
+button{height:50px;border:0;border-radius:12px;background:#1F6F78;color:#fff;font:inherit;font-weight:700;font-size:16px;width:100%;cursor:pointer}
+button.sec{background:#fff;color:#1F6F78;border:1px solid #1F6F78}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #ECEFEE;padding:6px 4px;text-align:left}
+.ok{color:#1E5E22}.bad{color:#9B1C1C}.warn{color:#7A5200}
+.hint{font-size:13px;color:#4A5A60}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div style="font-size:13px;opacity:.85">CuidarBem · Administração</div><h1>Importar PINs pessoais</h1></header>
+<main id="m">
+ <div class="card"><label for="apin"><b>PIN de Administrador</b></label><input id="apin" type="password" inputmode="numeric" autocomplete="off">
+ <div class="hint" style="margin-top:6px">Só a Direção pode atribuir PINs.</div></div>
+ <div class="card"><label for="txt"><b>Cola aqui a lista</b> (uma pessoa por linha: <code>Nome;Função;PIN</code>)</label>
+ <textarea id="txt" rows="12" placeholder="ARLETE;Encarregada;4821&#10;JOICILINA;A.A. Directa;7305"></textarea>
+ <div class="hint" style="margin-top:6px">A lista fica só neste ecrã: não é guardada em lado nenhum além do PIN de cada pessoa no CuidarBem.</div></div>
+ <button id="bVer">Ver o que vai mudar</button>
+ <div id="out"></div>
+</main>
+</div>
+<script>
+const FB='https://cuidarbem-4af96-default-rtdb.europe-west1.firebasedatabase.app';
+const FBCFG={apiKey:"AIzaSyAiqR1f8dy-LmdtwzhNy4Qwjg3HSbJ6Jt8",authDomain:"cuidarbem-4af96.firebaseapp.com",databaseURL:FB,projectId:"cuidarbem-4af96",appId:"1:20158029936:web:01f4f736955d223660d4b5"};
+const RES='r2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').trim().split(/\s+/);
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s);});}
+let token='';
+async function login(aPin){
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+  const cfg=await (await fetch(FB+'/config.json')).json();
+  if(!cfg||String(cfg.aPin)!==aPin)throw new Error('PIN de Administrador errado.');
+  await firebase.auth().signInWithEmailAndPassword('adm@cuidarbem-auth.local','cb-'+aPin+'-x');
+  token=await firebase.auth().currentUser.getIdToken();return cfg;
+}
+let plano=[];
+$('#bVer').onclick=async()=>{
+  const out=$('#out');out.innerHTML='<div class="card">A verificar…</div>';
+  try{
+    const cfg=await login($('#apin').value.trim());
+    const eq=(await (await fetch(FB+'/equipa.json?auth='+token)).json())||{};
+    const lista=Object.entries(eq).map(([k,v])=>({...v,_k:k}));
+    const reservados=new Set([String(cfg.aPin),...(cfg.res||[]).map(r=>String(r.pin))]);
+    const linhas=$('#txt').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[;\t]/).map(x=>x.trim()));
+    const vistos=new Set();plano=[];
+    for(const [nome,func,pin] of linhas){
+      const p={nome,func,pin,erro:''};
+      if(!/^\d{4}$/.test(pin||''))p.erro='PIN tem de ter 4 algarismos';
+      else if(reservados.has(pin))p.erro='PIN igual ao de uma casa ou ao de Administrador';
+      else if(vistos.has(pin))p.erro='PIN repetido na lista';
+      else{const outro=lista.find(c=>String(c.pin)===pin&&!(c.res===RES&&norm(c.nome)[0]===norm(nome)[0]));if(outro)p.erro='PIN já usado por '+outro.nome;}
+      vistos.add(pin);
+      const cands=lista.filter(c=>c.res===RES&&norm(c.nome)[0]===norm(nome)[0]);
+      if(cands.length>1){const exato=cands.find(c=>norm(c.nome).join(' ')===norm(nome).join(' '));p.alvo=exato||null;if(!exato)p.erro=p.erro||'Há '+cands.length+' colaboradoras com este nome: escreve o nome completo';}
+      else p.alvo=cands[0]||null;
+      plano.push(p);
+    }
+    const nErr=plano.filter(p=>p.erro).length;
+    out.innerHTML=`<div class="card"><table><tr><th>Nome</th><th>Função</th><th>Ação</th></tr>${plano.map(p=>`<tr><td>${esc(p.nome)}</td><td>${esc(p.func)}</td><td class="${p.erro?'bad':p.alvo?'ok':'warn'}">${p.erro?esc(p.erro):p.alvo?'atualizar PIN de '+esc(p.alvo.nome):'nova colaboradora'}</td></tr>`).join('')}</table></div>
+     ${nErr?`<div class="card bad">Corrige as ${nErr} linha(s) a vermelho e volta a verificar. Nada foi gravado.</div>`:`<button id="bGo">Gravar ${plano.length} PINs</button>`}`;
+    const b=$('#bGo');if(b)b.onclick=gravar;
+  }catch(e){out.innerHTML=`<div class="card bad">${esc(e.message)}</div>`;}
+};
+async function gravar(){
+  $('#bGo').disabled=true;$('#bGo').textContent='A gravar…';let n=0;
+  try{
+    for(const p of plano){
+      if(p.alvo){await fetch(`${FB}/equipa/${p.alvo._k}.json?auth=${token}`,{method:'PATCH',body:JSON.stringify({pin:p.pin,func:p.alvo.func||p.func})});}
+      else{await fetch(`${FB}/equipa.json?auth=${token}`,{method:'POST',body:JSON.stringify({nome:p.nome,func:p.func,res:RES,turno:'',pin:p.pin})});}
+      n++;
+    }
+    $('#txt').value='';$('#out').innerHTML=`<div class="card ok"><b>${n} PINs gravados.</b> A lista foi apagada deste ecrã. Confirma em CuidarBem → Colaboradores.</div>`;
+  }catch(e){$('#out').insertAdjacentHTML('beforeend',`<div class="card bad">Parou depois de ${n}: ${esc(e.message)}</div>`);}
+}
+</script>
+</body>
+</html>

@@ -207,7 +207,7 @@ async function entrar(pin,precisa){
     const colab=eq?Object.entries(eq).map(([k,v])=>({...v,_k:k})).find(c=>c.res===RES&&String(c.pin)===pin):null;
     if(!colab)throw new Error('PIN não reconhecido. Usa o teu PIN pessoal.');
     const f=String(colab.func||'');
-    s={k:colab._k,nome:colab.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire/i.test(f)?'direcao':'auxiliar'};
+    s={k:colab._k,nome:colab.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire|t[eé]cnica|coorden/i.test(f)?'direcao':'auxiliar'};
     conta=RES;pass='cb-'+(res&&res.pin)+'-x';
   }
   if(precisa==='encarregada'&&s.perfil==='auxiliar')throw new Error('Este painel é só para Encarregadas e Direção.');
