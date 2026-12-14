@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CuidarBem · Cuidados CDS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1F6F78">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1F6F78;--ink:#1B2A2F;--mut:#4A5A60;--bg:#F6F7F5;--line:#D9DFDD;--ok:#1E5E22;--okb:#E3F1E4;--bad:#9B1C1C;--badb:#FDEBEB;--warn:#7A5200;--warnb:#FFF3DC}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--teal);color:#fff;padding:18px 20px 16px}
+header.dark{background:var(--ink)}
+header small{font-size:13px;opacity:.9;display:block}
+header h1{margin:4px 0;font-size:23px}
+header .sub{font-size:14px}
+header a{color:#fff}
+main{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.it{padding:10px 0;border-top:1px solid #ECEFEE}
+.it:first-of-type{border-top:0}
+.it .lb{font-size:15px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;gap:6px}
+.it .lb small{font-weight:500;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:#fff;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.chip.bad.on{background:#B71C1C;border-color:#B71C1C}
+.vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vit label{font-size:12px;color:var(--mut)}
+.vit input{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.btn{display:block;width:100%;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
+.b-ok{height:60px;background:#2E7D32;color:#fff;font-size:20px}
+.b-main{height:54px;background:var(--teal);color:#fff;font-size:17px;line-height:54px}
+.b-sec{height:46px;background:#fff;color:var(--teal);border:1px solid var(--teal);font-size:15px;font-weight:600;line-height:44px}
+.b-sm{display:inline-block;width:auto;height:44px;line-height:44px;padding:0 14px;font-size:14px}
+.b-all{height:46px;background:#E3F1E4;color:var(--ok);border:1px solid #B9DABB;font-size:15px}
+.foot{padding:14px 16px 22px;display:flex;flex-direction:column;gap:10px}
+.hint{font-size:12px;color:#5A6A70;text-align:center}
+.done-ok{color:var(--ok);font-size:13px;font-weight:600}
+.pill{border-radius:999px;padding:6px 10px;font-size:13px;font-weight:600;display:inline-block}
+.p-ok{background:var(--okb);color:var(--ok)}.p-bad{background:var(--badb);color:var(--bad)}.p-warn{background:var(--warnb);color:var(--warn)}
+.s-ok{color:var(--ok)}.s-bad{color:var(--bad)}.s-warn{color:var(--warn)}.s-pend{color:var(--mut)}
+.sp{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0}
+.pin{display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 20px}
+.pin input{font-size:32px;letter-spacing:12px;text-align:center;width:220px;height:64px;border:2px solid var(--line);border-radius:14px;font-family:inherit}
+.err{color:var(--bad);font-size:14px;min-height:20px;text-align:center}
+textarea,input[type=date],input[type=month]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.done{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:50px 20px;text-align:center}
+.done .big{font-size:64px;color:#2E7D32}
+.tabs{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--teal)}
+.exp{background:#fff}
+.sheet{padding:9mm;page-break-after:always;font-size:8px}
+.sheet h2{text-align:center;font-size:12px;margin:3px 0}
+.sheet .hd{text-align:right;font-size:7px;color:#555}
+.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet th,.sheet td{border:1px solid #555;padding:1px;text-align:center;height:14px;overflow:hidden;white-space:nowrap}
+.sheet td.t{text-align:left;width:118px}
+.sheet td.f{color:#B71C1C;font-weight:700}
+.sheet .meta{display:flex;justify-content:space-between;margin:3px 0;font-size:9px}
+.hide{display:none!important}
+@media print{.noprint{display:none!important}@page{size:A4 landscape;margin:0}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><div class="done"><div>A carregar…</div></div></div>
+<script>
+/* ======================================================================
+   CuidarBem · Registo de cuidados aos utentes (Casa dos Sonhos)
+     cuidados.html?q=12   → auxiliar: utentes do quarto 12 (QR do quarto)
+     cuidados.html?v=turno → encarregada: o que falta neste turno, por piso
+     cuidados.html?v=dia  → Direção: resumo do dia + PDF mensal por utente
+     cuidados.html?v=plano → encarregada/Direção: plano de cuidados de cada utente
+   Dados: cuidados/reg/{data}/{id} · cuidados/plano/{uid} · cuidados/ocorr/{id}
+   ====================================================================== */
+const FB='https://cuidarbem-4af96-default-rtdb.europe-west1.firebasedatabase.app';
+const FBCFG={apiKey:"AIzaSyAiqR1f8dy-LmdtwzhNy4Qwjg3HSbJ6Jt8",authDomain:"cuidarbem-4af96.firebaseapp.com",databaseURL:FB,projectId:"cuidarbem-4af96",appId:"1:20158029936:web:01f4f736955d223660d4b5"};
+const HUB_URL='https://faturasai-production.up.railway.app';
+const RES='r2';
+
+/* ---------- Catálogo de cuidados ----------
+   t: turno (M 07–15 · T 15–23 · N 23–07) · op: opções rápidas (a 1.ª é o "normal")
+   plano:'base' entra no plano de todos; 'opc' só quando ligado no plano do utente   */
+const CUID=[
+ {id:'hig',  t:'M',nome:'Higiene',            op:['Banho completo','Higiene parcial','Higiene no leito','Recusou'],plano:'base'},
+ {id:'pele', t:'M',nome:'Pele (ao fazer a higiene)',op:['Sem alterações','Rubor','Ferida / úlcera','Hematoma'],plano:'base'},
+ {id:'vest', t:'M',nome:'Vestir e arranjo',   op:['Feito','Com ajuda total','Recusou'],plano:'base'},
+ {id:'mPA',  t:'M',nome:'Medicação (pequeno-almoço)',op:['Tomou','Recusou','Vomitou','Não administrada'],plano:'base'},
+ {id:'pa',   t:'M',nome:'Pequeno-almoço',     op:['Tudo','Metade','Pouco','Recusou','Jejum'],plano:'base'},
+ {id:'hidM', t:'M',nome:'Hidratação (manhã)', op:['≥ 500 mL','250–500 mL','< 250 mL','Recusou'],plano:'base'},
+ {id:'elimM',t:'M',nome:'Eliminação (manhã)', op:['Urina','Urina + fezes','Seca','WC autónomo'],plano:'base'},
+ {id:'mAl',  t:'M',nome:'Medicação (almoço)',op:['Tomou','Recusou','Vomitou','Não administrada'],plano:'base'},
+ {id:'al',   t:'M',nome:'Almoço',             op:['Tudo','Metade','Pouco','Recusou','Jejum'],plano:'base'},
+ {id:'sv',   t:'M',nome:'Sinais vitais',      vit:true,plano:'opc'},
+ {id:'lan',  t:'T',nome:'Lanche',             op:['Tudo','Metade','Pouco','Recusou'],plano:'base'},
+ {id:'hidT', t:'T',nome:'Hidratação (tarde)', op:['≥ 500 mL','250–500 mL','< 250 mL','Recusou'],plano:'base'},
+ {id:'elimT',t:'T',nome:'Eliminação (tarde)', op:['Urina','Urina + fezes','Seca','WC autónomo'],plano:'base'},
+ {id:'mJ',   t:'T',nome:'Medicação (jantar)',op:['Tomou','Recusou','Vomitou','Não administrada'],plano:'base'},
+ {id:'jan',  t:'T',nome:'Jantar',             op:['Tudo','Metade','Pouco','Recusou','Jejum'],plano:'base'},
+ {id:'ceia', t:'T',nome:'Ceia',               op:['Tudo','Pouco','Recusou'],plano:'base'},
+ {id:'mD',   t:'T',nome:'Medicação (deitar)', op:['Tomou','Recusou','Vomitou','Não administrada'],plano:'base'},
+ {id:'mN',   t:'N',nome:'Medicação (noite)',  op:['Tomou','Recusou','Vomitou','Não administrada'],plano:'opc'},
+ {id:'elimN',t:'N',nome:'Eliminação (noite)', op:['Urina','Urina + fezes','Seca','WC autónomo'],plano:'base'},
+ {id:'sono', t:'N',nome:'Noite',              op:['Dormiu bem','Acordou várias vezes','Agitado/a','Precisou de ajuda'],plano:'base'},
+ {id:'pos',  t:'*',nome:'Posicionamento',     op:['Decúbito dorsal','Lateral direito','Lateral esquerdo','Sentado/cadeirão'],plano:'opc',horas:{M:[8,10,12,14],T:[16,18,20,22],N:[0,3,6]}}
+];
+const CBYID=Object.fromEntries(CUID.map(c=>[c.id,c]));
+const TURNO={M:'manhã',T:'tarde',N:'noite'};
+const ABR={'Tomou':'✓','Vomitou':'V','Não administrada':'NA','Sem alterações':'✓','Rubor':'Rb','Ferida / úlcera':'F','Hematoma':'H','Tudo':'T','Metade':'½','Pouco':'P','Recusou':'R','Jejum':'J','Banho completo':'B','Higiene parcial':'HP','Higiene no leito':'HL','Feito':'✓','Com ajuda total':'A','≥ 500 mL':'≥5','250–500 mL':'2-5','< 250 mL':'<2','Urina':'U','Urina + fezes':'UF','Seca':'S','WC autónomo':'WC','Dormiu bem':'✓','Acordou várias vezes':'Ac','Agitado/a':'Ag','Precisou de ajuda':'Aj','Decúbito dorsal':'DD','Lateral direito':'LD','Lateral esquerdo':'LE','Sentado/cadeirão':'SC'};
+const MAU=new Set(['Recusou','Jejum','Pouco','< 250 mL','Agitado/a','Vomitou','Não administrada','Rubor','Ferida / úlcera','Hematoma']);
+
+/* Lista de reserva (enquanto o MySenior não estiver ligado) — igual à do CuidarBem */
+const UT_FIXOS=[{"id":1,"nome":"António Conceição D´Almeida","quarto":"15","piso":"Piso 5"},{"id":3,"nome":"Elisabete Maria Bandeira de Oliveira Ruas da Silva","quarto":"3","piso":"Piso 3"},{"id":4,"nome":"Gracilda da Luz Ribeiro Monteiro","quarto":"2","piso":"Piso 3"},{"id":5,"nome":"Ildo Gamboa Matos","quarto":"6","piso":"Piso 3"},{"id":7,"nome":"Mª. Arlete Santos Carmo","quarto":"5","piso":"Piso 3"},{"id":8,"nome":"Maria Alzira Cardoso Crispim","quarto":"1","piso":"Piso 3"},{"id":9,"nome":"Maria Claudina da Conceição da Nave Almeida","quarto":"3","piso":"Piso 3"},{"id":10,"nome":"Maria de Lurdes de Jesus Santos Pereira","quarto":"5","piso":"Piso 3"},{"id":11,"nome":"Maria José da Fonseca","quarto":"3","piso":"Piso 3"},{"id":13,"nome":"Adelina Rodrigues Garcia","quarto":"9","piso":"Piso 4"},{"id":14,"nome":"António Sequeira Cabrita","quarto":"7","piso":"Piso 4"},{"id":15,"nome":"Donzília de Sousa Carvalho","quarto":"10","piso":"Piso 4"},{"id":17,"nome":"Maria Fernanda de Meneses Sande Freire","quarto":"9","piso":"Piso 4"},{"id":18,"nome":"Maria Fernanda Verdú Catalão de Sousa","quarto":"11","piso":"Piso 4"},{"id":19,"nome":"Maria Júlia da Cruz Fonseca","quarto":"8","piso":"Piso 4"},{"id":21,"nome":"Maria Odete Martins da Cunha Matos","quarto":"10","piso":"Piso 4"},{"id":22,"nome":"Maria Peres Guerreiro Martinho","quarto":"12","piso":"Piso 4"},{"id":23,"nome":"Neide Boriero Martins","quarto":"12","piso":"Piso 4"},{"id":24,"nome":"Olinda Aurora Pinto Duarte Oliveira","quarto":"9","piso":"Piso 4"},{"id":25,"nome":"Adriano dos Santos Ribeiro","quarto":"15","piso":"Piso 5"},{"id":26,"nome":"Amélia Freire dos Santos","quarto":"17","piso":"Piso 5"},{"id":27,"nome":"Diamantino Sequeira Dias","quarto":"13","piso":"Piso 5"},{"id":28,"nome":"Leonel Alexandre Ribeiro Moreira Gonçalves","quarto":"15","piso":"Piso 5"},{"id":29,"nome":"M. Martins Nunes","quarto":"17","piso":"Piso 5"},{"id":30,"nome":"Mª de Lourdes Aldim da Cunha Silva Araújo","quarto":"16","piso":"Piso 5"},{"id":31,"nome":"Maria Amélia Fernandes Alvares","quarto":"14","piso":"Piso 5"},{"id":32,"nome":"Maria Emília Lopes Simões dos Santos","quarto":"16","piso":"Piso 5"},{"id":33,"nome":"Maria Fernanda Carvalho Cordeiro Ferreira","quarto":"18","piso":"Piso 5"},{"id":34,"nome":"Maria Júlia Ramos Duarte Martins Engrácio","quarto":"14","piso":"Piso 5"},{"id":35,"nome":"Maria Luísa Oliveira Monteiro de Andrade","quarto":"18","piso":"Piso 5"},{"id":36,"nome":"Carlos Alberto Couras","quarto":"19","piso":"Piso 6"},{"id":37,"nome":"Cecília José Figueira de Brito","quarto":"21","piso":"Piso 6"},{"id":38,"nome":"Ermelinda Antunes da Nave Cândido","quarto":"21","piso":"Piso 6"},{"id":39,"nome":"Fernanda Resende de Almeida","quarto":"20","piso":"Piso 6"},{"id":40,"nome":"Maria Cândida Felícia Potra Florêncio","quarto":"22","piso":"Piso 6"},{"id":41,"nome":"Maria Deolinda Marques Tróia","quarto":"24","piso":"Piso 6"},{"id":42,"nome":"Maria Eugénia Antunes","quarto":"20","piso":"Piso 6"},{"id":43,"nome":"Maria Jacinta Lopes Barros","quarto":"24","piso":"Piso 6"},{"id":44,"nome":"Maria José de Matos Ferreira","quarto":"23","piso":"Piso 6"},{"id":45,"nome":"Maria Odete de Freitas Mota e Cunha","quarto":"22","piso":"Piso 6"},{"id":46,"nome":"Maria Rosa Rodrigues Lisboa","quarto":"8","piso":"Piso 6"}];
+
+/* ---------- utilitários ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const ini=n=>String(n||'').trim().split(/\s+/).filter(Boolean).map((w,i,a)=>(i===0||i===a.length-1)?w[0].toUpperCase():'').join('');
+const turnoDe=d=>{const h=d.getHours();return h>=7&&h<15?'M':h>=15&&h<23?'T':'N';};
+/* dia de trabalho: a noite (23h–07h) conta para o dia em que começou */
+const diaTurno=d=>{const x=new Date(d);if(x.getHours()<7)x.setDate(x.getDate()-1);return dkey(x);};
+const fimTurno={M:15,T:23,N:31}; // N acaba às 07h do dia seguinte (24+7)
+const pisoNum=p=>{const m=String(p||'').match(/\d+/);return m?+m[0]:99;};
+const PISOS=['Piso 3','Piso 4','Piso 5','Piso 6'];
+
+/* ---------- Firebase ---------- */
+let token='';
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s);});}
+const fbReady=(async()=>{
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
+  await loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+  await new Promise(r=>{const u=firebase.auth().onAuthStateChanged(async us=>{if(us)token=await us.getIdToken();u();r();});});
+  firebase.auth().onIdTokenChanged(async us=>{token=us?await us.getIdToken():'';});
+})();
+const qs=()=>token?('?auth='+token):'';
+async function fbGet(p,extra=''){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}${extra?(token?'&':'?')+extra:''}`);if(!r.ok)throw new Error('Sem acesso ('+r.status+')');return r.json();}
+async function fbPost(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');return (await r.json()).name;}
+async function fbPut(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'PUT',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');}
+async function fbPatch(p,d){await fbReady;const r=await fetch(`${FB}/${p}.json${qs()}`,{method:'PATCH',body:JSON.stringify(d)});if(!r.ok)throw new Error('Não gravou ('+r.status+')');}
+const NOW={'.sv':'timestamp'};
+
+/* ---------- sessão (a mesma da página da limpeza) ---------- */
+const SKEY='cb_limpeza_ses';
+function getSes(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.exp>Date.now()&&token)return s;}catch(e){}return null;}
+function setSes(s){try{localStorage.setItem(SKEY,JSON.stringify(s));}catch(e){}}
+async function sair(){try{localStorage.removeItem(SKEY);}catch(e){}try{await firebase.auth().signOut();}catch(e){}token='';route();}
+async function entrar(pin,precisa){
+  const [cfg,eq]=await Promise.all([fbGet('config').catch(()=>null),fbGet('equipa').catch(()=>null)]);
+  const res=(cfg&&cfg.res||[]).find(r=>r.id===RES);const aPin=cfg&&cfg.aPin;
+  let s=null,conta=null,pass=null;
+  if(aPin&&pin===aPin){s={k:'adm',nome:'Direção',perfil:'direcao'};conta='adm';pass='cb-'+aPin+'-x';}
+  else{
+    const c=eq?Object.entries(eq).map(([k,v])=>({...v,_k:k})).find(c=>c.res===RES&&String(c.pin)===pin):null;
+    if(!c)throw new Error('PIN não reconhecido. Usa o teu PIN pessoal.');
+    const f=String(c.func||'');
+    s={k:c._k,nome:c.nome,perfil:/encarregad/i.test(f)?'encarregada':/dire/i.test(f)?'direcao':'auxiliar'};
+    conta=RES;pass='cb-'+(res&&res.pin)+'-x';
+  }
+  if(precisa==='encarregada'&&s.perfil==='auxiliar')throw new Error('Esta página é só para Encarregadas e Direção.');
+  await fbReady;await firebase.auth().signInWithEmailAndPassword(conta+'@cuidarbem-auth.local',pass);
+  token=await firebase.auth().currentUser.getIdToken();s.exp=Date.now()+12*3600e3;setSes(s);return s;
+}
+function ecraPin(titulo,precisa){
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Cuidados</small><h1>${esc(titulo)}</h1><div class="sub">Introduz o teu PIN pessoal</div></header>
+  <div class="pin"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN pessoal">
+  <div class="err" id="perr"></div><button class="btn b-main" id="pok" style="max-width:260px;line-height:normal">Entrar</button>
+  <div class="hint">O registo fica em teu nome. Não partilhes o PIN.</div></div>`;
+  const go=async()=>{$('#perr').textContent='A verificar…';try{await entrar($('#pin').value.trim(),precisa);route();}catch(e){$('#perr').textContent=e.message;}};
+  $('#pok').onclick=go;$('#pin').onkeydown=e=>{if(e.key==='Enter')go();};$('#pin').focus();
+}
+
+/* ---------- utentes (MySenior via Hub, se ligado; senão a lista do CuidarBem) ---------- */
+let _ut=null;
+async function utentes(){
+  if(_ut)return _ut;
+  let lista=UT_FIXOS.map(u=>({...u}));
+  try{
+    const fl=await fbGet('msync');
+    if(fl&&fl[RES]===true){
+      const tok=firebase.auth().currentUser?await firebase.auth().currentUser.getIdToken():token;
+      const r=await fetch(`${HUB_URL}/api/cuidarbem/utentes?res=${RES}`,{headers:{Authorization:'Bearer '+tok}});
+      if(r.ok){const d=await r.json();if(d.utentes&&d.utentes.length>=lista.length*0.5)
+        lista=d.utentes.map(m=>{const ex=UT_FIXOS.find(u=>nomeIgual(u.nome,m.nome));
+          return {id:ex?ex.id:100000+(parseInt(m.np,10)||0),nome:ex?ex.nome:m.nome,quarto:m.quarto||'',piso:(String(m.zona).match(/\d+/)?'Piso '+String(m.zona).match(/\d+/)[0]:'Piso ?')};});}
+    }
+  }catch(e){console.warn(e);}
+  const internados=await fbGet('utentes_badges').catch(()=>null);
+  if(Array.isArray(internados))lista.forEach(u=>{const b=internados.find(x=>x&&x.id===u.id);if(b&&b.internado)u.internado=true;});
+  _ut=lista.sort((a,b)=>pisoNum(a.piso)-pisoNum(b.piso)||(+a.quarto||0)-(+b.quarto||0));return _ut;
+}
+function nomeIgual(a,b){const n=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(p=>p&&!['de','da','do','dos','das','e','m','ma'].includes(p));
+  const ta=n(a),tb=n(b);if(!ta.length||!tb.length)return false;if(ta.join()===tb.join())return true;if(ta[0]!==tb[0]||ta[ta.length-1]!==tb[tb.length-1])return false;
+  const sa=new Set(ta);let i=0;tb.forEach(x=>{if(sa.has(x))i++;});return i/Math.min(ta.length,tb.length)>=0.8;}
+
+/* ---------- plano de cuidados ---------- */
+let _plano=null;
+async function planos(){if(!_plano)_plano=(await fbGet('cuidados/plano').catch(()=>null))||{};return _plano;}
+function planoDe(uid,P){const p=P[uid]||{};return CUID.filter(c=>c.plano==='base'?p[c.id]!==false:p[c.id]===true);}
+/* tarefas devidas de um utente num turno: lista de {cid,h?} */
+function devidas(uid,P,t){const out=[];planoDe(uid,P).forEach(c=>{if(c.horas){(c.horas[t]||[]).forEach(h=>out.push({cid:c.id,h}));}else if(c.t===t)out.push({cid:c.id});});return out;}
+const chave=d=>d.h!==undefined?d.cid+'@'+d.h:d.cid;
+
+/* ---------- registos ---------- */
+async function regsDia(dk){const d=await fbGet('cuidados/reg/'+dk).catch(()=>null);return d?Object.values(d):[];}
+async function regsPeriodo(d1,d2){const d=await fbGet('cuidados/reg','orderBy=%22$key%22&startAt=%22'+d1+'%22&endAt=%22'+d2+'%22').catch(()=>null);const o={};if(d)for(const [k,v] of Object.entries(d))o[k]=Object.values(v);return o;}
+/* feitos[uid][turno][chave] = {v, ini, t} */
+function indexar(regs){const f={};regs.forEach(r=>{const u=f[r.uid]=f[r.uid]||{};const t=u[r.turno]=u[r.turno]||{};Object.entries(r.it||{}).forEach(([k,v])=>{t[k]={v,ini:r.ini,t:r.t,n:r.n};});});return f;}
+
+/* ======================= 1. AUXILIAR — UTENTES DO QUARTO ======================= */
+async function vQuarto(q){
+  const s=getSes();if(!s)return ecraPin('Quarto '+q);
+  const agora=new Date(),t=turnoDe(agora),dk=diaTurno(agora);
+  const [U,P,regs]=await Promise.all([utentes(),planos(),regsDia(dk)]);
+  const doQuarto=U.filter(u=>String(u.quarto)===String(q)&&!u.internado);
+  const F=indexar(regs);
+  if(!doQuarto.length){$('#app').innerHTML=`<header><small>CuidarBem · Cuidados</small><h1>Quarto ${esc(q)}</h1></header><main><div class="card">Não há utentes ativos neste quarto.</div></main>`;return;}
+  const hAgora=agora.getHours();
+  const sel={}; // sel[uid][chave]=valor
+  const card=u=>{const dv=devidas(u.id,P,t);const feitos=(F[u.id]||{})[t]||{};
+    return `<div class="card" data-u="${u.id}"><div class="row" style="margin-bottom:4px"><b style="font-size:17px">${esc(u.nome)}</b></div>
+    <button class="btn b-all" data-all="${u.id}">Tudo normal neste turno</button>
+    ${dv.map(d=>{const c=CBYID[d.cid];const k=chave(d);const f=feitos[k];
+      const lbl=c.nome+(d.h!==undefined?' '+pad(d.h)+'h':'');
+      const futuro=d.h!==undefined&&((t==='N'?(d.h<7?d.h+24:d.h):d.h)>(t==='N'&&hAgora<7?hAgora+24:hAgora)+1);
+      if(c.vit)return `<div class="it"><div class="lb">${lbl}${f?`<small class="done-ok">✓ ${esc(f.ini)} ${hhmm(f.t)}</small>`:''}</div>
+        <div class="vit">${[['ta','TA (mmHg)'],['fc','FC'],['temp','Temp. °C'],['spo2','SpO₂ %'],['glic','Glicemia'],['dor','Dor 0–10']].map(([id,l])=>`<div><label for="v_${u.id}_${id}">${l}</label><input id="v_${u.id}_${id}" data-vit="${u.id}" data-k="${id}" inputmode="decimal"></div>`).join('')}</div></div>`;
+      return `<div class="it ${futuro?'hide':''}"><div class="lb">${esc(lbl)}${f?`<small class="done-ok">✓ ${esc(f.v)} · ${esc(f.ini)} ${hhmm(f.t)}</small>`:''}</div>
+        <div class="chips">${c.op.map(o=>`<button class="chip ${MAU.has(o)?'bad':''}" data-u="${u.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;}).join('')}
+    <div class="it"><div class="lb">Observações / ocorrência</div><textarea id="obs_${u.id}" rows="2" placeholder="Opcional. Ex.: pele avermelhada no sacro, recusou medicação…"></textarea></div></div>`;};
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Cuidados · turno da ${TURNO[t]}</small><h1>Quarto ${esc(q)}</h1>
+   <div class="sub">${esc(s.nome)} · <a href="#" id="troca">não és tu?</a> · <a href="limpeza.html?e=Q${esc(q)}">limpeza do quarto</a></div></header>
+   <main>${doQuarto.map(card).join('')}<div class="err" id="rerr"></div></main>
+   <div class="foot"><button class="btn b-ok" id="bGrava">Gravar registo</button><div class="hint">Só grava o que marcaste. A hora é a do servidor.</div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  const marcar=(uid,k,v)=>{sel[uid]=sel[uid]||{};sel[uid][k]=v;
+    document.querySelectorAll(`.chip[data-u="${uid}"][data-k="${k}"]`).forEach(b=>b.classList.toggle('on',b.dataset.v===v));};
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const {u,k,v}=b.dataset;
+    if(sel[u]&&sel[u][k]===v){delete sel[u][k];b.classList.remove('on');}else marcar(u,k,v);});
+  document.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const uid=b.dataset.all;
+    document.querySelectorAll(`.it:not(.hide) .chip[data-u="${uid}"]`).forEach(c=>{const first=c.parentElement.firstElementChild;marcar(uid,first.dataset.k,first.dataset.v);});});
+  $('#bGrava').onclick=async()=>{
+    const lotes=[];
+    doQuarto.forEach(u=>{const it={...(sel[u.id]||{})};
+      const vit={};document.querySelectorAll(`[data-vit="${u.id}"]`).forEach(i=>{if(i.value.trim())vit[i.dataset.k]=i.value.trim();});
+      if(Object.keys(vit).length)it.sv=Object.entries(vit).map(([k,v])=>k.toUpperCase()+' '+v).join(' · ');
+      const obs=($('#obs_'+u.id).value||'').trim();
+      if(Object.keys(it).length||obs)lotes.push({u,it,obs});});
+    if(!lotes.length){$('#rerr').textContent='Ainda não marcaste nada.';return;}
+    $('#bGrava').disabled=true;$('#rerr').textContent='A gravar…';
+    try{
+      for(const l of lotes){
+        await fbPost('cuidados/reg/'+dk,{uid:l.u.id,nome:l.u.nome,q:String(q),turno:t,t:NOW,k:s.k,n:s.nome,ini:ini(s.nome),it:l.it,obs:l.obs});
+        const alerta=Object.values(l.it).some(v=>MAU.has(v));
+        if(l.obs||alerta)await fbPost('cuidados/ocorr',{uid:l.u.id,nome:l.u.nome,q:String(q),d:dk,turno:t,t:NOW,n:s.nome,
+          txt:[...Object.entries(l.it).filter(([k,v])=>MAU.has(v)).map(([k,v])=>(CBYID[k.split('@')[0]]||{}).nome+': '+v),l.obs].filter(Boolean).join(' · '),visto:''});
+      }
+      $('#app').innerHTML=`<div class="done"><div class="big">✓</div><h1 style="margin:0">Registado</h1><div>Quarto ${esc(q)} · ${esc(s.nome)}</div>
+        <a class="btn b-sec" style="max-width:280px" href="limpeza.html?e=Q${esc(q)}">Registar a limpeza deste quarto</a></div>`;
+    }catch(e){$('#rerr').textContent=e.message+' — tenta outra vez.';$('#bGrava').disabled=false;}
+  };
+}
+
+/* ======================= 2. ENCARREGADA — TURNO ======================= */
+function estadoUtente(u,P,F,t,agora,dk){
+  const dv=devidas(u.id,P,t);const f=(F[u.id]||{})[t]||{};
+  const hNow=agora.getHours()+(t==='N'&&agora.getHours()<7?24:0);
+  const vencidas=dv.filter(d=>{if(d.h!==undefined){const hh=(t==='N'&&d.h<7)?d.h+24:d.h;return hh+1<=hNow;}return true;});
+  const terminou=diaTurno(agora)>dk||hNow>=fimTurno[t];
+  const falta=(terminou?dv:vencidas.filter(d=>d.h!==undefined)).filter(d=>!f[chave(d)]);
+  const feitas=dv.filter(d=>f[chave(d)]).length;
+  return {dv,feitas,falta,terminou};
+}
+async function vTurno(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Cuidados · turno','encarregada');
+  const p=new URLSearchParams(location.search);const agora=new Date();
+  const t=p.get('t')||turnoDe(agora);const dk=p.get('d')||diaTurno(agora);
+  const [U,P,regs,oc]=await Promise.all([utentes(),planos(),regsDia(dk),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const F=indexar(regs);const ativos=U.filter(u=>!u.internado);
+  const ests=ativos.map(u=>({u,...estadoUtente(u,P,F,t,agora,dk)}));
+  const tot=ests.reduce((a,x)=>a+x.dv.length,0),fei=ests.reduce((a,x)=>a+x.feitas,0);
+  const comFalta=ests.filter(x=>x.falta.length);
+  const ocs=oc?Object.entries(oc).map(([k,v])=>({...v,_k:k})).filter(x=>!x.visto).sort((a,b)=>b.t-a.t):[];
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>Cuidados · ${dk.split('-').reverse().join('/')} · ${esc(s.nome)}</small><h1>Turno da ${TURNO[t]}: ${fei} de ${tot}</h1>
+   <div class="sub">${comFalta.length} utente(s) com cuidados em falta · ${ocs.length} ocorrência(s) por ver</div></header>
+  <div class="tabs">${['M','T','N'].map(x=>`<a class="pill ${x===t?'p-ok':''}" style="text-decoration:none;${x===t?'':'background:#ECEFEE;color:var(--mut)'}" href="?v=turno&t=${x}&d=${dk}">${TURNO[x]}</a>`).join('')}
+   <a class="pill" style="background:#ECEFEE;color:var(--mut);text-decoration:none" href="?v=plano">plano de cuidados</a></div>
+  <main>
+   ${ocs.length?`<div class="card" style="border-color:#E8CF9E"><b>Ocorrências por ver</b>${ocs.slice(0,20).map(o=>`<div class="sp s-warn" style="flex-direction:column;align-items:flex-start"><span>▲ <b>${esc(o.nome)}</b> (q. ${esc(o.q)}) — ${esc(o.txt)}</span><span style="color:var(--mut);font-size:12px">${esc(o.n)}, ${esc(o.d.slice(8))}/${esc(o.d.slice(5,7))} ${hhmm(o.t)} <button class="btn b-sec b-sm" style="height:32px;line-height:30px;margin-left:6px" data-oc="${o._k}">Visto</button></span></div>`).join('')}</div>`:''}
+   ${PISOS.map(pz=>{const xs=ests.filter(x=>x.u.piso===pz);if(!xs.length)return '';const bad=xs.filter(x=>x.falta.length);
+     return `<div class="card"><div class="row" style="font-weight:700"><span>${pz}</span>${bad.length?`<span class="s-bad">${bad.length} em falta</span>`:`<span class="s-ok">✓ em dia</span>`}</div>
+     ${xs.map(x=>`<div class="sp ${x.falta.length?'s-bad':'s-ok'}"><span>${x.falta.length?'✕':'✓'} q.${esc(x.u.quarto)} ${esc(x.u.nome.split(' ').slice(0,1).concat(x.u.nome.split(' ').slice(-1)).join(' '))}</span><span>${x.falta.length?esc(x.falta.slice(0,3).map(d=>CBYID[d.cid].nome.replace(/ \(.*\)/,'')+(d.h!==undefined?' '+pad(d.h)+'h':'')).join(', '))+(x.falta.length>3?'…':''):x.feitas+'/'+x.dv.length}</span></div>`).join('')}</div>`;}).join('')}
+   <div class="err" id="terr"></div>
+  </main>
+  <div class="foot"><a class="btn b-sec" href="?v=turno&t=${t}&d=${dk}">Atualizar</a><a class="btn b-sec" href="?v=dia">Resumo do dia e PDF</a><div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  document.querySelectorAll('[data-oc]').forEach(b=>b.onclick=async()=>{try{await fbPatch('cuidados/ocorr/'+b.dataset.oc,{visto:s.nome,vt:NOW});vTurno();}catch(e){$('#terr').textContent=e.message;}});
+}
+
+/* ======================= 3. PLANO DE CUIDADOS ======================= */
+async function vPlano(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Plano de cuidados','encarregada');
+  const [U,P]=await Promise.all([utentes(),planos()]);
+  const uid=new URLSearchParams(location.search).get('u');
+  $('#app').className='wrap';
+  if(!uid){
+    $('#app').innerHTML=`<header><small>Cuidados</small><h1>Plano de cuidados</h1><div class="sub">Escolhe o utente para ligar/desligar cuidados (ex.: posicionamentos, sinais vitais)</div></header>
+    <main>${PISOS.map(pz=>`<div class="card"><b>${pz}</b>${U.filter(u=>u.piso===pz).map(u=>{const pl=planoDe(u.id,P);const extra=pl.filter(c=>c.plano==='opc').map(c=>c.nome).join(', ');
+      return `<a class="sp" style="text-decoration:none;color:inherit" href="?v=plano&u=${u.id}"><span>q.${esc(u.quarto)} ${esc(u.nome)}</span><span class="s-pend">${esc(extra||'base')} ›</span></a>`;}).join('')}</div>`).join('')}</main>
+    <div class="foot"><a class="btn b-sec" href="?v=turno">Voltar</a></div>`;return;}
+  const u=U.find(x=>String(x.id)===uid);const p=P[uid]||{};
+  $('#app').innerHTML=`<header><small>Plano de cuidados</small><h1>${esc(u?u.nome:uid)}</h1><div class="sub">Quarto ${esc(u?u.quarto:'')} · ${esc(u?u.piso:'')}</div></header>
+   <main><div class="card">${CUID.map(c=>{const on=c.plano==='base'?p[c.id]!==false:p[c.id]===true;
+     return `<label class="chk"><input type="checkbox" data-c="${c.id}" ${on?'checked':''}>${esc(c.nome)}${c.horas?' (de 2 em 2 h de dia; 0h, 3h, 6h à noite)':''}${c.t!=='*'?' · '+TURNO[c.t]:''}</label>`;}).join('')}</div><div class="err" id="perr"></div></main>
+   <div class="foot"><button class="btn b-main" id="bSv" style="line-height:normal">Guardar plano</button><a class="btn b-sec" href="?v=plano">Voltar</a></div>`;
+  $('#bSv').onclick=async()=>{const n={};document.querySelectorAll('[data-c]').forEach(i=>{const c=CBYID[i.dataset.c];if(c.plano==='base'&&!i.checked)n[c.id]=false;if(c.plano==='opc'&&i.checked)n[c.id]=true;});
+    n._por=s.nome;n._t=NOW;try{await fbPut('cuidados/plano/'+uid,n);_plano=null;location.search='?v=plano';}catch(e){$('#perr').textContent=e.message;}};
+}
+
+/* ======================= 4. DIREÇÃO — DIA ======================= */
+async function vDia(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Cuidados · resumo','encarregada');
+  const agora=new Date();const dk=new URLSearchParams(location.search).get('d')||diaTurno(agora);
+  const [U,P,regs,oc]=await Promise.all([utentes(),planos(),regsDia(dk),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const F=indexar(regs);const ativos=U.filter(u=>!u.internado);
+  const ref=dk<diaTurno(agora)?new Date(new Date(dk+'T12:00:00').getTime()+30*3600e3):agora;
+  let tot=0,fei=0;const porT={};
+  ['M','T','N'].forEach(t=>{let a=0,b=0;ativos.forEach(u=>{const e=estadoUtente(u,P,F,t,ref,dk);a+=e.dv.length;b+=e.feitas;});porT[t]=[b,a];tot+=a;fei+=b;});
+  const ocsDia=oc?Object.values(oc).filter(o=>o.d===dk):[];
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header class="dark"><small>Cuidados · ${dk.split('-').reverse().join('/')}</small><h1>Registados: ${tot?Math.round(fei*100/tot):0}%</h1><div class="sub">${fei} de ${tot} cuidados planeados · ${ativos.length} utentes</div></header>
+  <main><input type="date" id="dsel" value="${dk}" aria-label="Escolher dia">
+   <div class="card">${['M','T','N'].map(t=>`<div class="sp" style="font-size:15px;padding:8px 0"><span>Turno da ${TURNO[t]}</span><span class="${porT[t][0]<porT[t][1]?'s-bad':'s-ok'}" style="font-weight:600">${porT[t][0]} / ${porT[t][1]}</span></div>`).join('')}</div>
+   <div class="card"><b>Ocorrências do dia (${ocsDia.length})</b>${ocsDia.map(o=>`<div class="sp s-warn"><span>${esc(o.nome)} — ${esc(o.txt)}</span><span>${hhmm(o.t)}</span></div>`).join('')||'<div class="sp s-pend">Nenhuma</div>'}</div>
+   <div class="card"><b>Registo mensal por utente (PDF)</b><div style="display:flex;gap:8px;margin-top:8px"><input type="month" id="msel" value="${dk.slice(0,7)}" aria-label="Mês"><a class="btn b-main b-sm" id="bExp" href="#">PDF</a></div>
+   <div class="hint" style="text-align:left;margin-top:6px">Uma folha por utente, com todos os dias do mês. No ecrã seguinte: Imprimir → Guardar como PDF.</div></div></main>
+  <div class="foot"><a class="btn b-sec" href="?v=turno">Painel do turno</a><div class="hint">${esc(s.nome)} · <a href="#" id="troca">sair</a></div></div>`;
+  $('#troca').onclick=e=>{e.preventDefault();sair();};
+  $('#dsel').onchange=e=>{location.search='?v=dia&d='+e.target.value;};
+  $('#bExp').onclick=e=>{e.preventDefault();location.search='?v=exp&m='+$('#msel').value;};
+}
+
+/* ======================= 5. PDF MENSAL POR UTENTE ======================= */
+async function vExp(){
+  const s=getSes();if(!s||s.perfil==='auxiliar')return ecraPin('Exportar','encarregada');
+  const m=new URLSearchParams(location.search).get('m')||dkey(new Date()).slice(0,7);
+  const [y,mm]=m.split('-').map(Number);const nd=new Date(y,mm,0).getDate();
+  const dias=[...Array(nd)].map((_,i)=>m+'-'+pad(i+1));
+  const [U,P,R,oc]=await Promise.all([utentes(),planos(),regsPeriodo(m+'-01',m+'-'+pad(nd)),fbGet('cuidados/ocorr').catch(()=>null)]);
+  const ks=Object.keys(R).sort();const ini0=ks[0]||'9999';const hoje=diaTurno(new Date());
+  const FD={};dias.forEach(d=>FD[d]=indexar(R[d]||[]));
+  const mesNome=new Date(y,mm-1,1).toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+  const quem=new Set();
+  const folha=u=>{const linhas=[];
+    ['M','T','N'].forEach(t=>planoDe(u.id,P).forEach(c=>{if(c.horas){if((c.horas[t]||[]).length)linhas.push({c,t,hs:c.horas[t]});}else if(c.t===t)linhas.push({c,t});}));
+    const cel=(l,d)=>{const f=(FD[d][u.id]||{})[l.t]||{};
+      if(l.hs){const n=l.hs.filter(h=>f[l.c.id+'@'+h]).length;Object.keys(f).forEach(k=>{if(k.startsWith('pos@'))quem.add(f[k].ini+'');});
+        return n===l.hs.length?`<td>${n}/${l.hs.length}</td>`:(d<hoje&&d>=ini0)?`<td class="f">${n}/${l.hs.length}</td>`:`<td>${n||''}</td>`;}
+      const r=f[l.c.id];if(r){if(l.c.vit)return `<td title="${esc(r.v)}">✓</td>`;return `<td class="${MAU.has(r.v)?'f':''}">${esc(ABR[r.v]||r.v.slice(0,2))}</td>`;}
+      return (d<hoje&&d>=ini0)?'<td class="f">✕</td>':'<td></td>';};
+    const ocU=oc?Object.values(oc).filter(o=>o.uid===u.id&&o.d.startsWith(m)).sort((a,b)=>a.t-b.t):[];
+    const sv=[];dias.forEach(d=>{const f=(FD[d][u.id]||{}).M||{};if(f.sv)sv.push(d.slice(8)+': '+f.sv.v+' ('+f.sv.ini+')');});
+    return `<div class="sheet"><div class="hd">Casa dos Sonhos – Residência Sénior | Registo diário de cuidados | CuidarBem (hora do servidor) | exportado ${new Date().toLocaleString('pt-PT')}</div>
+    <h2>REGISTO DE CUIDADOS – ${esc(u.nome.toUpperCase())}</h2>
+    <div class="meta"><span>Quarto ${esc(u.quarto)} · ${esc(u.piso)}</span><span>Mês: <b>${esc(mesNome)}</b></span></div>
+    <table><tr><th style="width:118px">CUIDADO</th><th style="width:22px">Turno</th>${dias.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr>
+    ${linhas.map(l=>`<tr><td class="t">${esc(l.c.nome)}${l.hs?' ('+l.hs.map(h=>pad(h)).join('/')+'h)':''}</td><td>${l.t}</td>${dias.map(d=>cel(l,d)).join('')}</tr>`).join('')}</table>
+    ${sv.length?`<p style="margin:4px 0"><b>Sinais vitais:</b> ${esc(sv.join(' | '))}</p>`:''}
+    <p style="margin:4px 0"><b>Ocorrências / observações:</b> ${ocU.length?esc(ocU.map(o=>o.d.slice(8)+'/'+o.d.slice(5,7)+' '+hhmm(o.t)+' '+o.txt+' ('+o.n+')').join(' | ')):'—'}</p>
+    <p style="margin:4px 0;color:#555">Legenda: ✓ feito/tomou · V vomitou · NA não administrada · Rb rubor · F ferida · H hematoma · T tudo · ½ metade · P pouco · R recusou · J jejum · B banho · HP higiene parcial · HL no leito · U urina · UF urina+fezes · S seca · WC autónomo · DD/LD/LE/SC posição · ✕ sem registo. Quem registou e a hora exata ficam guardados em cada registo.</p>
+    <p style="margin-top:8px">Visto da Diretora Técnica: ____________________________ Data: ___/___/______</p></div>`;};
+  $('#app').className='exp';
+  $('#app').innerHTML=`<div class="noprint" style="padding:12px;display:flex;gap:8px;background:#F6F7F5;position:sticky;top:0"><button class="btn b-main b-sm" onclick="print()">Imprimir / Guardar PDF</button><a class="btn b-sec b-sm" href="?v=dia">Voltar</a></div>
+   ${U.map(folha).join('')}`;
+}
+
+/* ======================= MENU / ROUTER ======================= */
+function vMenu(){
+  $('#app').className='wrap';
+  $('#app').innerHTML=`<header><small>CuidarBem · Casa dos Sonhos</small><h1>Registo de cuidados</h1><div class="sub">Lê o QR do quarto para registar</div></header>
+  <main><a class="btn b-main" href="?v=turno">Encarregada · turno</a><a class="btn b-main" href="?v=dia">Direção · resumo e PDF</a>
+  <a class="btn b-sec" href="?v=plano">Plano de cuidados por utente</a><a class="btn b-sec" href="limpeza.html">Registos de limpeza</a></main>`;
+}
+async function route(){
+  try{await fbReady;const p=new URLSearchParams(location.search);
+    if(p.get('q'))return await vQuarto(p.get('q').replace(/\D/g,''));
+    const v=p.get('v');
+    if(v==='turno')return await vTurno();if(v==='dia')return await vDia();if(v==='plano')return await vPlano();if(v==='exp')return await vExp();
+    vMenu();
+  }catch(e){$('#app').innerHTML=`<div class="done"><div class="big" style="color:#C62828">!</div><div>${esc(e.message)}</div><button class="btn b-sec" style="max-width:240px" onclick="route()">Tentar outra vez</button></div>`;}
+}
+route();
+</script>
+</body>
+</html>

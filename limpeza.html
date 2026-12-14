@@ -270,7 +270,7 @@ async function vRegisto(id){
   const jaFeito=est.feitas;
   $('#app').className='wrap';
   $('#app').innerHTML=`<header><small>CuidarBem · Limpeza</small><h1>${esc(esp.nome)} · ${esc(esp.zona)}</h1>
-   <div class="sub">${esc(s.nome)} · Turno da ${TURNO[turnoDe(agora)]} · <a href="#" id="troca" style="color:#fff">não és tu?</a></div></header>
+   <div class="sub">${esc(s.nome)} · Turno da ${TURNO[turnoDe(agora)]} · <a href="#" id="troca" style="color:#fff">não és tu?</a>${esp.tipo==='Q'?` · <a href="cuidados.html?q=${esp.id.slice(1)}" style="color:#fff">cuidados aos utentes</a>`:''}</div></header>
   <main>
    ${est.meus.length?`<div class="note">Já registado hoje: ${est.meus.map(r=>esc(r.ini||ini(r.n))+' às '+hhmm(r.t)).join(', ')}</div>`:''}
    <div style="font-size:14px;color:var(--mut)">Tarefas de hoje (já marcadas — desmarca o que não fizeste)</div>
@@ -442,7 +442,8 @@ function vMenu(){
   $('#app').innerHTML=`<header><small>CuidarBem · Casa dos Sonhos</small><h1>Registos de limpeza</h1><div class="sub">Lê o QR do espaço para registar</div></header>
   <main><a class="btn b-main" href="?v=turno" style="line-height:54px">Encarregada · entrada de turno</a>
   <a class="btn b-main" href="?v=dia" style="line-height:54px">Direção · resumo do dia e PDF</a>
-  <a class="btn b-sec" href="?v=qr" style="line-height:46px">Imprimir QR codes</a></main>`;
+  <a class="btn b-sec" href="?v=qr" style="line-height:46px">Imprimir QR codes</a>
+  <a class="btn b-main" href="cuidados.html" style="line-height:54px;background:#1B2A2F">Registo de cuidados aos utentes</a></main>`;
 }
 async function route(){
   try{
