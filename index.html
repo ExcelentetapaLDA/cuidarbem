@@ -2159,6 +2159,11 @@ function _msNorm(n){return String(n||'').normalize('NFKD').replace(/[̀-ͯ]/g,''
 function _msMesmoNome(a,b){const ta=_msNorm(a),tb=_msNorm(b);if(!ta.length||!tb.length)return false;if(ta.join(' ')===tb.join(' '))return true;
   if(ta[0]!==tb[0]||ta[ta.length-1]!==tb[tb.length-1])return false;const sa=new Set(ta),sb=new Set(tb);let i=0;sa.forEach(x=>{if(sb.has(x))i++;});return i/Math.min(sa.size,sb.size)>=0.8;}
 function _msPiso(z){const m=String(z||'').match(/\d+/);return m?'Piso '+m[0]:(z||'Piso ?');}
+async function _hubToken(){ try{ return (window._fbLoaded&&firebase.auth().currentUser)?await firebase.auth().currentUser.getIdToken():_authToken; }catch(e){ return _authToken; } }
+async function hubEmail(payload){
+  const tok = await _hubToken();
+  return fetch(`${HUB_URL}/api/enviar-email-generico`, { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok}, body: JSON.stringify(payload) });
+}
 async function _msBuscar(rid){
   const tok=window._fbLoaded&&firebase.auth().currentUser?await firebase.auth().currentUser.getIdToken():_authToken;
   const r=await fetch(`${HUB_URL}/api/cuidarbem/utentes?res=${rid}`,{headers:{Authorization:'Bearer '+tok}});
@@ -5329,17 +5334,12 @@ async function enviarEmailEntrega(obj){
     return;
   }
   try{
-    const r = await fetch('https://faturasai-production.up.railway.app/api/enviar-email-generico', {
-      method:'POST', headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({
-        secret: 'zp3yQ5Bd4oL_aAMfQSUkTBlZ01yVt3fT',
-        to: obj.emailFamiliar,
+    const r = await hubEmail({ to: obj.emailFamiliar,
         cc: 'suse.carvalho@casadossonhos-residencias.com',
         subject: `Entrega de material — ${obj.utente}`,
         empresa: obj.res==='r1' ? 'sva' : 'cds',
         html
-      })
-    });
+      });
     if(r.ok){
       toast('<strong>📧 Email de confirmação enviado!</strong>');
     } else {
@@ -5391,17 +5391,12 @@ async function enviarLembretesMes(){
       <p style="color:#888;font-size:12px">Mensagem automática do CuidarBem.</p>
     </div>`;
     try{
-      const resp = await fetch('https://faturasai-production.up.railway.app/api/enviar-email-generico', {
-        method:'POST', headers:{'Content-Type':'text/plain'},
-        body: JSON.stringify({
-          secret: 'zp3yQ5Bd4oL_aAMfQSUkTBlZ01yVt3fT',
-          to: r.emailFamiliar,
+      const resp = await hubEmail({ to: r.emailFamiliar,
           cc: 'suse.carvalho@casadossonhos-residencias.com',
           subject: `Lembrete: entrega de material — ${r.utente}`,
           empresa: r.res==='r1' ? 'sva' : 'cds',
           html
-        })
-      });
+        });
       if(resp.ok) ok++; else falha++;
     }catch(e){ falha++; }
   }
@@ -5439,17 +5434,12 @@ async function enviarPedidoReforco(){
     <p style="color:#888;font-size:12px">Mensagem automática do CuidarBem.</p>
   </div>`;
   try{
-    const r = await fetch('https://faturasai-production.up.railway.app/api/enviar-email-generico', {
-      method:'POST', headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({
-        secret: 'zp3yQ5Bd4oL_aAMfQSUkTBlZ01yVt3fT',
-        to: email,
+    const r = await hubEmail({ to: email,
         cc: 'suse.carvalho@casadossonhos-residencias.com',
         subject: `Reforço de material necessário — ${utente}`,
         empresa: res==='r1' ? 'sva' : 'cds',
         html
-      })
-    });
+      });
     if(r.ok){ cm('mReforco'); toast('<strong>⚠️ Pedido de reforço enviado!</strong>'); }
     else { toast('<strong>❌ Falha ao enviar o pedido.</strong>','err'); }
   }catch(e){
@@ -5915,12 +5905,9 @@ async function enviarAlertaEntregas(res, ym, manual){
     ${semNec?`<p style="color:#92400E">${semNec} residente(s) entregaram, mas ainda não têm necessidades definidas: não é possível saber se chega.</p>`:''}
     <p style="color:#888;font-size:12px">Gerado automaticamente pelo CuidarBem (Entregas de Material → Balanço do mês). Entregas a partir do dia ${EG_DIA_CORTE} contam para o mês seguinte.</p></div>`;
   try{
-    const r = await fetch(`${HUB_URL}/api/enviar-email-generico`, {
-      method:'POST', headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({ secret:'zp3yQ5Bd4oL_aAMfQSUkTBlZ01yVt3fT', to:EG_ALERTA_EMAIL,
+    const r = await hubEmail({ to:EG_ALERTA_EMAIL,
         subject:`⚠️ Entregas de material em falta — ${rNome(res)} — ${egMesLabel(ym)}`,
-        empresa: res==='r1'?'sva':'cds', html })
-    });
+        empresa: res==='r1'?'sva':'cds', html });
     if(manual) toast(r.ok?'<strong>📧 Balanço enviado por email</strong>':'<strong>⚠️ O email falhou</strong>', r.ok?'':'err');
     return r.ok;
   }catch(e){ if(manual) toast('<strong>⚠️ Não consegui enviar o email</strong>','err'); return false; }

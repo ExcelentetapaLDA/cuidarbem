@@ -4,7 +4,6 @@
 const FB = 'https://cuidarbem-4af96-default-rtdb.europe-west1.firebasedatabase.app';
 const FB_API_KEY = 'AIzaSyAiqR1f8dy-LmdtwzhNy4Qwjg3HSbJ6Jt8';
 const HUB_URL = 'https://faturasai-production.up.railway.app';
-const EMAIL_SECRET = process.env.EMAIL_SECRET;
 const EG_ALERTA_EMAIL = process.env.ALERTA_EMAIL || 'suse.carvalho@casadossonhos-residencias.com';
 const EG_DIA_CORTE = 24, EG_UN_DEFAULT = 20, EG_TOLERANCIA = 0.9;
 const EG_SEED_R1 = ['Américo da Costa Silva','Angelina Simões Lopes Farinha','Donzília Maria Pita Rijo','Judit Simões Viegas','Liliana Fernanda Da Silva Nunes Sousa','Manuel Rodrigues','Maria Dolores de Freitas Ferreira','Maria Eulália Pesca de Oliveira Aleixo','Maria Filomena da Silva Correia','Maria Guiomar Nunes','Maria Helena Rodrigues','Maria Olívia Conceição Rodrigues Mateus','Maria Pires Serrano','Maria Rosário Conceição Fragoso Santos','Porfírio Catarino de Jesus','Ilda Monteiro Rosa Tiago','Virgínia Lopes Tenrinho Martins','Bazília de Lurdes Mocinha Centeno Vieira','Inês Fialho Alcario Salgueiro Grácio','Isabel Prazeres de Matos Farias','Mariana Rosa Dordio Peralta Severino','Antónia Maria da Cruz Maio','Ângela Maria Rodrigues Caetano Cruz','Maria Margarida Moniz de Amaral Azevedo','Fernanda Laura dos Santos Gonçalves Ralha'];
@@ -32,7 +31,6 @@ async function fbD(p){ await fetch(`${FB}/${p}.json${q()}`,{method:'DELETE'}); }
 async function login(){
   const pass = process.env.CB_ADM_PASSWORD;
   if(!pass) throw new Error('Falta o secret CB_ADM_PASSWORD (formato: cb-PIN-x, com o PIN de administrador)');
-  if(!EMAIL_SECRET && process.env.SIMULAR !== 'true') throw new Error('Falta o secret EMAIL_SECRET');
   const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB_API_KEY}`,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'adm@cuidarbem-auth.local',password:pass,returnSecureToken:true})});
   const j = await r.json(); if(!j.idToken) throw new Error('Login Firebase falhou: '+JSON.stringify(j.error||j)); token = j.idToken;
@@ -98,8 +96,8 @@ async function main(){
       ${semNec?`<p style="color:#92400E">${semNec} residente(s) entregaram, mas ainda não têm necessidades definidas: não é possível saber se chega.</p>`:''}
       <p style="color:#888;font-size:12px">Enviado automaticamente pelo CuidarBem. Entregas a partir do dia ${EG_DIA_CORTE} contam para o mês seguinte.</p></div>`;
     await fbS(flag,{ts:Date.now(),quem:'Envio automático'});
-    const resp = await fetch(`${HUB_URL}/api/enviar-email-generico`,{method:'POST',headers:{'Content-Type':'text/plain'},
-      body:JSON.stringify({secret:EMAIL_SECRET,to:EG_ALERTA_EMAIL,subject:`⚠️ Entregas de material em falta — ${r.nome} — ${mesLabel(ym)}`,empresa:r.id==='r1'?'sva':'cds',html})});
+    const resp = await fetch(`${HUB_URL}/api/enviar-email-generico`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({to:EG_ALERTA_EMAIL,subject:`⚠️ Entregas de material em falta — ${r.nome} — ${mesLabel(ym)}`,empresa:r.id==='r1'?'sva':'cds',html})});
     if(!resp.ok){ await fbD(flag); throw new Error(`Email falhou (${resp.status}): ${await resp.text()}`); }
     console.log(`${r.id}: email enviado`);
   }

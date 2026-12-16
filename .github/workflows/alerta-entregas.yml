@@ -27,7 +27,6 @@ jobs:
           node-version: '20'
       - run: node scripts/alerta-entregas.mjs
         env:
-          EMAIL_SECRET: ${{ secrets.EMAIL_SECRET }}
           CB_ADM_PASSWORD: ${{ secrets.CB_ADM_PASSWORD }}
           MES: ${{ github.event.inputs.mes }}
           SIMULAR: ${{ github.event.inputs.simular }}
