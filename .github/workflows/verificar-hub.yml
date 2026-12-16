@@ -1,0 +1,14 @@
+name: Verificar entrada no Hub
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testar endpoint de entrada (PIN errado de propósito)
+        run: |
+          code=$(curl -s -o resp.txt -w "%{http_code}" -X POST https://faturasai-production.up.railway.app/api/cuidarbem/entrar -H 'Content-Type: application/json' -d '{"res":"r1","pin":"00000"}')
+          echo "HTTP $code"; cat resp.txt; echo
+          test "$code" = "403"
