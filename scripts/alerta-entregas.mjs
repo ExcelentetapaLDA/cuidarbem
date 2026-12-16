@@ -30,8 +30,9 @@ async function fbS(p,d){ const r=await fetch(`${FB}/${p}.json${q()}`,{method:'PU
 async function fbD(p){ await fetch(`${FB}/${p}.json${q()}`,{method:'DELETE'}); }
 
 async function login(){
-  let pass = process.env.CB_ADM_PASSWORD;
-  if(!pass){ const cfg = await fbG('config'); if(!cfg||!cfg.aPin) throw new Error('Sem PIN de administrador'); pass = 'cb-'+cfg.aPin+'-x'; }
+  const pass = process.env.CB_ADM_PASSWORD;
+  if(!pass) throw new Error('Falta o secret CB_ADM_PASSWORD (formato: cb-PIN-x, com o PIN de administrador)');
+  if(!EMAIL_SECRET && process.env.SIMULAR !== 'true') throw new Error('Falta o secret EMAIL_SECRET');
   const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB_API_KEY}`,{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'adm@cuidarbem-auth.local',password:pass,returnSecureToken:true})});
   const j = await r.json(); if(!j.idToken) throw new Error('Login Firebase falhou: '+JSON.stringify(j.error||j)); token = j.idToken;
