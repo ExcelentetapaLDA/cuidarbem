@@ -38,17 +38,22 @@ async function login(){
   const j = await r.json(); if(!j.idToken) throw new Error('Login Firebase falhou: '+JSON.stringify(j.error||j)); token = j.idToken;
 }
 
+function mesmoNome(a,b){
+  const ta=norm(a), tb=norm(b); if(!ta.length||!tb.length) return false;
+  if(ta.join(' ')===tb.join(' ')) return true;
+  if(ta[0]===tb[0]&&ta[ta.length-1]===tb[tb.length-1]){ const sa=new Set(ta),sb=new Set(tb); let i=0; sa.forEach(x=>{if(sb.has(x))i++;}); if(i/Math.min(sa.size,sb.size)>=0.8) return true; }
+  const [c,l]=ta.length<=tb.length?[ta,tb]:[tb,ta]; return c.length>=2 && c.every(t=>l.includes(t));
+}
 function residentes(res, entregas, nec){
-  const map={}; const add=(nome,r)=>{const k=egKey(nome); if(!map[k]) map[k]={key:k,nome,res:r};};
-  if(res==='r1') EG_SEED_R1.forEach(n=>add(n,'r1'));
-  Object.values(entregas).forEach(e=>{ if(e.res===res) add(e.utente,res); });
+  const map={};
+  if(res==='r1') EG_SEED_R1.forEach(n=>{const k=egKey(n); map[k]={key:k,nome:n,res:'r1'};});
   Object.entries(nec).forEach(([k,v])=>{ if(v.res===res) map[k]={key:k,nome:v.utente,res}; });
   return Object.values(map).filter(x=>!(nec[x.key]&&nec[x.key].ativo===false)).map(x=>({...x,nec:nec[x.key]||null}));
 }
 function balanco(res, ym, entregas, nec){
   const dias=diasMes(ym); const doMes=Object.values(entregas).filter(e=>e.res===res&&mesConsumo(e.data)===ym);
   return residentes(res,entregas,nec).map(x=>{
-    const minhas=doMes.filter(e=>egKey(e.utente)===x.key); const tot={fraldas:0,pensos:0,resguardos:0};
+    const minhas=doMes.filter(e=>mesmoNome(e.utente,x.nome)); const tot={fraldas:0,pensos:0,resguardos:0};
     minhas.forEach(e=>(e.itens||[]).forEach(it=>{const c=classif(it); if(tot[c.cat]!=null) tot[c.cat]+=c.un;}));
     const datas=[...new Set(minhas.map(e=>e.data))].sort().map(d=>d.slice(8,10)+'/'+d.slice(5,7));
     const n=x.nec; let estado, falta=[];

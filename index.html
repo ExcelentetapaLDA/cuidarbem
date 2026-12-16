@@ -5752,18 +5752,20 @@ function egClassif(it){
   return {cat, un:(parseInt(it.qtd)||0)*uni, estimado};
 }
 
-// residentes controlados numa residência
+// residentes controlados numa residência: lista inicial + os que têm necessidades definidas
+function egMesmoResidente(a,b){
+  if(egKey(a)===egKey(b) || _msMesmoNome(a,b)) return true;
+  const ta=_msNorm(a), tb=_msNorm(b); const [c,l]=ta.length<=tb.length?[ta,tb]:[tb,ta];
+  return c.length>=2 && c.every(t=>l.includes(t));
+}
 function egResidentes(res){
   const nec = DB.entregasNec||{};
   const map = {};
-  const add = (nome,r)=>{ const k=egKey(nome); if(!map[k]) map[k]={key:k,nome,res:r}; };
-  if(res==='r1') EG_SEED_R1.forEach(n=>add(n,'r1'));
-  Object.values(DB.entregas||{}).forEach(e=>{ if(e.res===res) add(e.utente,res); });
-  Object.entries(nec).forEach(([k,v])=>{ if(v.res===res){ map[k]={key:k,nome:v.utente,res}; } });
+  if(res==='r1') EG_SEED_R1.forEach(n=>{ const k=egKey(n); map[k]={key:k,nome:n,res:'r1'}; });
+  Object.entries(nec).forEach(([k,v])=>{ if(v.res===res) map[k]={key:k,nome:v.utente,res}; });
   return Object.values(map).filter(x=>!(nec[x.key] && nec[x.key].ativo===false))
     .map(x=>({...x, nec:nec[x.key]||null})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 }
-
 function egResAtual(){
   const rid = ses.role==='adm' ? ses.admRes : ses.rid;
   return (rid && rid!=='all') ? rid : 'r1';
@@ -5837,7 +5839,7 @@ function egCalcBalanco(res, ym){
   const dias = egDiasMes(ym);
   const entregas = Object.values(DB.entregas||{}).filter(e=>e.res===res && egMesConsumo(e.data)===ym);
   return egResidentes(res).map(x=>{
-    const minhas = entregas.filter(e=>egKey(e.utente)===x.key);
+    const minhas = entregas.filter(e=>egMesmoResidente(e.utente, x.nome));
     const tot = {fraldas:0,pensos:0,resguardos:0}; let estimado=false;
     minhas.forEach(e=>(e.itens||[]).forEach(it=>{ const c=egClassif(it); if(tot[c.cat]!=null){ tot[c.cat]+=c.un; if(c.estimado) estimado=true; } }));
     const datas = [...new Set(minhas.map(e=>e.data))].sort().map(d=>d.slice(8,10)+'/'+d.slice(5,7));
