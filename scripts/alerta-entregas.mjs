@@ -82,7 +82,7 @@ async function main(){
     linhas.forEach(l=>console.log(`  - ${l.nome}: ${l.estado} ${l.falta.join(', ')}`));
     if(dry || !linhas.length) continue;
     const txt={nao:'Não entregou',insuf:'Insuficiente'};
-    const rows = linhas.map(l=>`<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${esc(l.nome)}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;color:#B91C1C"><strong>${txt[l.estado]}</strong></td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.datas.join(', ')||'—'}</td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.falta.length?'Faltam '+l.falta.join(', '):''}</td></tr>`).join('');
+    const rows = linhas.map(l=>`<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${esc(l.nome)}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;color:#B91C1C;white-space:nowrap"><strong>${txt[l.estado]}</strong></td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.datas.join(', ')||'—'}</td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.falta.length?'Faltam '+l.falta.join(', '):''}</td></tr>`).join('');
     const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#333;max-width:680px">
       <h2 style="color:#B91C1C">⚠️ Material de incontinência em falta — ${mesLabel(ym)}</h2>
       <p><strong>${esc(r.nome)}</strong>: ${linhas.length} residente(s) cuja família não entregou o material necessário para o mês.</p>

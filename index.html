@@ -5900,7 +5900,7 @@ async function enviarAlertaEntregas(res, ym, manual){
   if(!linhas.length){ if(manual) toast('Todas as famílias entregaram o necessário neste mês.'); return true; }
   const txt = {nao:'Não entregou', insuf:'Insuficiente', semnec:'Entregou, mas sem necessidades definidas'};
   const rows = linhas.sort((a,b)=>a.estado.localeCompare(b.estado)||a.nome.localeCompare(b.nome,'pt')).map(l=>
-    `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${egEsc(l.nome)}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;color:${l.estado==='semnec'?'#92400E':'#B91C1C'}"><strong>${txt[l.estado]}</strong></td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.datas.join(', ')||'—'}</td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.falta.length?'Faltam '+l.falta.join(', '):''}</td></tr>`).join('');
+    `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${egEsc(l.nome)}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;white-space:nowrap;color:${l.estado==='semnec'?'#92400E':'#B91C1C'}"><strong>${txt[l.estado]}</strong></td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.datas.join(', ')||'—'}</td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.falta.length?'Faltam '+l.falta.join(', '):''}</td></tr>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#333;max-width:680px">
     <h2 style="color:#B91C1C">⚠️ Material de incontinência em falta — ${egMesLabel(ym)}</h2>
     <p><strong>${rNome(res)}</strong>: ${linhas.length} residente(s) cuja família não entregou o material necessário para o mês.</p>
