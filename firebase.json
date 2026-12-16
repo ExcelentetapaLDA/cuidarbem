@@ -8,5 +8,10 @@
       "codebase": "default",
       "runtime": "nodejs20"
     }
-  ]
+  ],
+  "emulators": {
+    "database": {
+      "port": 9000
+    }
+  }
 }

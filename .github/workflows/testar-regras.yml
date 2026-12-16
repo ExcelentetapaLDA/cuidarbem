@@ -1,0 +1,18 @@
+name: Testar regras da base de dados
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['database.rules.json', 'tests/**']
+
+jobs:
+  regras:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm i --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+      - run: npx firebase emulators:exec --only database --project demo-cuidarbem "node tests/regras.test.mjs"

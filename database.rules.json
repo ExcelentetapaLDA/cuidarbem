@@ -1,12 +1,59 @@
 {
   "rules": {
     ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
-    ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'",
     "config": {
-      ".read": true
+      ".read": true,
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'"
     },
     "equipa": {
-      ".read": true
+      ".read": true,
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'"
+    },
+    "msync": {
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && auth.token.email == 'adm@cuidarbem-auth.local'"
+    },
+    "$outros": {
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous'"
+    },
+    "entregas": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "entregas_necessidades": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "incont": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "internamentos": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "alertas": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "tarefas": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "turnos": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
+    },
+    "stock": {
+      "$id": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.token.email == 'adm@cuidarbem-auth.local' || ((!data.exists() || !data.child('res').exists() || data.child('res').val() == 'all' || data.child('res').val() == '' || auth.token.email == data.child('res').val() + '@cuidarbem-auth.local') && (!newData.exists() || !newData.child('res').exists() || newData.child('res').val() == 'all' || newData.child('res').val() == '' || auth.token.email == newData.child('res').val() + '@cuidarbem-auth.local')))"
+      }
     }
   }
 }
