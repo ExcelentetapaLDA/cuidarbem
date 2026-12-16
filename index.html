@@ -5780,18 +5780,18 @@ function rEgNecessidades(){
   let html = `<div style="font-size:.8rem;color:var(--gray-500);margin-bottom:.6rem">Residentes de <strong>${rNome(res)}</strong> cujas famílias trazem o material. ${pode?'Clica num residente para indicar as mudas por dia.':'Só encarregadas e direção podem alterar.'}</div>`;
   if(semDef) html += `<div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:.5rem .7rem;font-size:.8rem;margin-bottom:.6rem">⚠️ ${semDef} residente(s) ainda sem necessidades definidas.</div>`;
   if(pode) html += `<button class="btn btn-g btn-s" style="margin-bottom:.6rem" onclick="abrirNecessidade('')">+ Adicionar residente</button>`;
-  html += `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;background:white;border:1px solid var(--border);border-radius:8px">
-    <tr style="background:var(--gray-50)"><th style="text-align:left;padding:.45rem">Residente</th><th>Tam.</th><th>Fraldas/dia</th><th>Pensos/dia</th><th>Resg./dia</th><th>Por mês (fraldas · pensos · resg.)</th><th style="text-align:left">Obs.</th></tr>`;
   lista.forEach(x=>{
     const n = x.nec||{};
     const def = n.fraldasDia!=null;
-    const mes = def ? `${Math.round(n.fraldasDia*30)} · ${Math.round((n.pensosDia||0)*30)} · ${Math.round((n.resguardosDia||0)*30)}` : '<span style="color:#B45309">por definir</span>';
-    html += `<tr style="border-top:1px solid var(--border);${pode?'cursor:pointer':''}" ${pode?`onclick="abrirNecessidade('${x.key}')"`:''}>
-      <td style="padding:.45rem">${egEsc(x.nome)}</td><td style="text-align:center">${egEsc(n.tamanho||'')}</td>
-      <td style="text-align:center">${def?n.fraldasDia:'—'}</td><td style="text-align:center">${def?(n.pensosDia||0):'—'}</td><td style="text-align:center">${def?(n.resguardosDia||0):'—'}</td>
-      <td style="text-align:center">${mes}</td><td style="color:var(--gray-500)">${egEsc(n.obs||'')}</td></tr>`;
+    const linha = def
+      ? `<span><strong>${n.fraldasDia}</strong> fraldas · <strong>${n.pensosDia||0}</strong> pensos · <strong>${n.resguardosDia||0}</strong> resguardos <span style="color:var(--gray-400)">por dia</span>${n.tamanho?` · tam. <strong>${egEsc(n.tamanho)}</strong>`:''}</span>
+         <div style="font-size:.74rem;color:var(--gray-500)">Por mês: ${Math.round(n.fraldasDia*30)} fraldas · ${Math.round((n.pensosDia||0)*30)} pensos · ${Math.round((n.resguardosDia||0)*30)} resguardos${n.obs?' · '+egEsc(n.obs):''}</div>`
+      : '<span style="color:#B45309;font-weight:600">Por definir</span>';
+    html += `<div style="background:white;border:1px solid ${def?'var(--border)':'#FDE68A'};border-radius:10px;padding:.6rem .8rem;margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;${pode?'cursor:pointer':''}" ${pode?`onclick="abrirNecessidade('${x.key}')"`:''}>
+      <div style="flex:1;font-size:.82rem"><div style="font-weight:600;font-size:.88rem">${egEsc(x.nome)}</div>${linha}</div>
+      ${pode?'<i class="ti ti-pencil" style="color:var(--gray-400)"></i>':''}</div>`;
   });
-  html += `</table></div><div style="font-size:.72rem;color:var(--gray-400);margin-top:.4rem">"Por mês" calculado com 30 dias.</div>`;
+  html += `<div style="font-size:.72rem;color:var(--gray-400);margin-top:.4rem">"Por mês" calculado com 30 dias.</div>`;
   document.getElementById('entregasContent').innerHTML = html;
 }
 
@@ -5874,7 +5874,7 @@ function rEgBalanco(){
   </div>
   <div style="font-size:.78rem;color:var(--gray-500);margin-bottom:.6rem">Entregas a partir do dia ${EG_DIA_CORTE} contam para o mês seguinte. Médias por dia = unidades ÷ ${egDiasMes(egBalMes)} dias.
    · <strong style="color:#166534">${cont('ok')} OK</strong> · <strong style="color:#991B1B">${cont('insuf')} insuficientes</strong> · <strong style="color:#991B1B">${cont('nao')} sem entrega</strong> · <strong style="color:#92400E">${cont('semnec')} sem necessidades</strong></div>
-  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;background:white;border:1px solid var(--border)">
+  <div style="overflow-x:auto"><table style="width:100%;min-width:640px;border-collapse:collapse;font-size:.8rem;background:white;border:1px solid var(--border)">
   <tr style="background:var(--gray-50)"><th style="text-align:left;padding:.45rem">Residente</th><th>Entregas</th><th>Fraldas/dia</th><th>Pensos/dia</th><th>Resg./dia</th><th>Precisa/dia</th><th>Situação</th></tr>`;
   const ord = {nao:0,insuf:1,semnec:2,ok:3};
   linhas.sort((a,b)=>ord[a.estado]-ord[b.estado]||a.nome.localeCompare(b.nome,'pt')).forEach(l=>{
