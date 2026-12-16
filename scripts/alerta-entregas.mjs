@@ -69,10 +69,18 @@ async function main(){
   const force = process.env.FORCAR === 'true';
   const dry = process.env.SIMULAR === 'true';
   await login();
-  const [cfg, entregas, nec] = await Promise.all([fbG('config'), fbG('entregas'), fbG('entregas_necessidades')]);
+  const [cfg, entregas, nec, msync] = await Promise.all([fbG('config'), fbG('entregas'), fbG('entregas_necessidades'), fbG('msync')]);
   const resList = (cfg && cfg.res) || [{id:'r1',nome:'Solar Villa Arruda'},{id:'r2',nome:'Casa dos Sonhos'}];
   for(const r of resList){
-    const todas = balanco(r.id, ym, entregas||{}, nec||{});
+    let todas = balanco(r.id, ym, entregas||{}, nec||{});
+    if(msync && msync[r.id]===true){
+      try{
+        const h = await fetch(`${HUB_URL}/api/cuidarbem/utentes?res=${r.id}`,{headers:{Authorization:'Bearer '+token}});
+        const ativos = h.ok ? ((await h.json()).utentes||[]) : [];
+        if(ativos.length){ const antes=todas.length; todas = todas.filter(l=>ativos.some(u=>mesmoNome(u.nome,l.nome))); console.log(`${r.id}: MySenior ligado, ${ativos.length} ativos, ${antes-todas.length} retirados (já não estão ativos)`); }
+        else console.log(`${r.id}: MySenior ligado mas sem resposta válida (${h.status}); lista não filtrada`);
+      }catch(e){ console.log(`${r.id}: erro MySenior: ${e.message}; lista não filtrada`); }
+    } else console.log(`${r.id}: MySenior não ligado`);
     if(!todas.length){ console.log(`${r.id}: sem residentes controlados`); continue; }
     const flag = `entregas_alertas/${r.id}_${ym}`;
     if(!force && !dry && await fbG(flag)){ console.log(`${r.id} ${ym}: alerta já enviado`); continue; }

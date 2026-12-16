@@ -5763,9 +5763,15 @@ function egResidentes(res){
   const map = {};
   if(res==='r1') EG_SEED_R1.forEach(n=>{ const k=egKey(n); map[k]={key:k,nome:n,res:'r1'}; });
   Object.entries(nec).forEach(([k,v])=>{ if(v.res===res) map[k]={key:k,nome:v.utente,res}; });
-  return Object.values(map).filter(x=>!(nec[x.key] && nec[x.key].ativo===false))
-    .map(x=>({...x, nec:nec[x.key]||null})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  let lista = Object.values(map).filter(x=>!(nec[x.key] && nec[x.key].ativo===false));
+  // Com o MySenior ligado, quem já não está ativo (saída/óbito) deixa de ser controlado
+  if(egMySeniorAtivo(res)){
+    const ativos = (S.utentes||[]).filter(u=>u.res===res);
+    lista = lista.filter(x=>ativos.some(u=>egMesmoResidente(u.nome, x.nome)));
+  }
+  return lista.map(x=>({...x, nec:nec[x.key]||null})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
 }
+function egMySeniorAtivo(res){ return !!(MSYNC && MSYNC.flags && MSYNC.flags[res]===true && MSYNC.estado && MSYNC.estado[res] && MSYNC.estado[res].ok); }
 function egResAtual(){
   const rid = ses.role==='adm' ? ses.admRes : ses.rid;
   return (rid && rid!=='all') ? rid : 'r1';
@@ -5777,7 +5783,8 @@ function rEgNecessidades(){
   const lista = egResidentes(res);
   const pode = podeEditar();
   const semDef = lista.filter(x=>!x.nec || x.nec.fraldasDia==null).length;
-  let html = `<div style="font-size:.8rem;color:var(--gray-500);margin-bottom:.6rem">Residentes de <strong>${rNome(res)}</strong> cujas famílias trazem o material. ${pode?'Clica num residente para indicar as mudas por dia.':'Só encarregadas e direção podem alterar.'}</div>`;
+  let html = `<div style="font-size:.76rem;margin-bottom:.4rem;color:${egMySeniorAtivo(res)?'#166534':'#92400E'}">${egMySeniorAtivo(res)?'🔗 Ligado ao MySenior: quem sai ou falece deixa de aparecer aqui.':'⚠️ Lista não ligada ao MySenior: quem sair tem de ser retirado à mão (desmarcar "A família traz o material").'}</div>`;
+  html += `<div style="font-size:.8rem;color:var(--gray-500);margin-bottom:.6rem">Residentes de <strong>${rNome(res)}</strong> cujas famílias trazem o material. ${pode?'Clica num residente para indicar as mudas por dia.':'Só encarregadas e direção podem alterar.'}</div>`;
   if(semDef) html += `<div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:.5rem .7rem;font-size:.8rem;margin-bottom:.6rem">⚠️ ${semDef} residente(s) ainda sem necessidades definidas.</div>`;
   if(pode) html += `<button class="btn btn-g btn-s" style="margin-bottom:.6rem" onclick="abrirNecessidade('')">+ Adicionar residente</button>`;
   lista.forEach(x=>{
