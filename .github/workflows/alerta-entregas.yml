@@ -1,0 +1,34 @@
+name: Alerta mensal de entregas de material
+
+on:
+  schedule:
+    - cron: '17 8 1 * *'   # dia 1 de cada mês, ~08h (Lisboa no inverno)
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: 'Mês a verificar (AAAA-MM). Vazio = mês atual'
+        required: false
+      simular:
+        description: 'Só mostrar o resultado, sem enviar email'
+        type: boolean
+        default: true
+      forcar:
+        description: 'Enviar mesmo que o alerta deste mês já tenha sido enviado'
+        type: boolean
+        default: false
+
+jobs:
+  alerta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/alerta-entregas.mjs
+        env:
+          EMAIL_SECRET: ${{ secrets.EMAIL_SECRET }}
+          CB_ADM_PASSWORD: ${{ secrets.CB_ADM_PASSWORD }}
+          MES: ${{ github.event.inputs.mes }}
+          SIMULAR: ${{ github.event.inputs.simular }}
+          FORCAR: ${{ github.event.inputs.forcar }}
