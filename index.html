@@ -958,10 +958,15 @@ body.is-adm .edt,body.is-encarregada .edt{display:inline-flex!important}
         </div>
         <div class="ph">
           <div><div class="ph-title">Entregas de Material</div><div class="ph-sub">Registo do que a família traz, com assinatura</div></div>
-          <div style="display:flex;gap:.4rem">
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
             <button class="btn btn-g" onclick="abrirLembretes()"><i class="ti ti-bell" style="margin-right:.3rem"></i>Lembretes fim de mês</button>
             <button class="btn btn-p" onclick="abrirEntrega()">+ Nova Entrega</button>
           </div>
+        </div>
+        <div style="display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap">
+          <button class="btn btn-s egViewBtn" data-v="registos" onclick="egSetView('registos')">📋 Registos</button>
+          <button class="btn btn-s egViewBtn" data-v="necessidades" onclick="egSetView('necessidades')">🧾 Necessidades</button>
+          <button class="btn btn-s egViewBtn" data-v="balanco" onclick="egSetView('balanco')">📊 Balanço do mês</button>
         </div>
         <div id="entregasContent"></div>
       </div>
@@ -1561,9 +1566,11 @@ body.is-adm .edt,body.is-encarregada .edt{display:inline-flex!important}
       <div style="background:var(--gray-50);border-radius:var(--radius);padding:.75rem;margin:.75rem 0">
         <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);margin-bottom:.6rem">Material entregue</div>
         <div id="egItensLista"></div>
-        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:.4rem;align-items:end;margin-top:.4rem">
-          <div class="fg" style="margin:0"><label class="fl">Material</label><input type="text" class="fc" id="egNovoMaterial" placeholder="Ex: Fraldas M, Toalhitas..."></div>
-          <div class="fg" style="margin:0"><label class="fl">Qtd</label><input type="number" class="fc" id="egNovaQtd" min="1" value="1"></div>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.4rem;align-items:end;margin-top:.4rem">
+          <div class="fg" style="margin:0"><label class="fl">Material</label><input type="text" class="fc" id="egNovoMaterial" placeholder="Ex: Fraldas L" list="egMaterialList">
+            <datalist id="egMaterialList"><option value="Fraldas M"><option value="Fraldas L"><option value="Fraldas XL"><option value="Cuecas fralda M"><option value="Cuecas fralda L"><option value="Cuecas fralda XL"><option value="Pensos"><option value="Resguardos"><option value="Toalhitas"></datalist></div>
+          <div class="fg" style="margin:0"><label class="fl">Pacotes</label><input type="number" class="fc" id="egNovaQtd" min="1" value="1"></div>
+          <div class="fg" style="margin:0"><label class="fl">Un./pacote</label><input type="number" class="fc" id="egNovaUni" min="1" placeholder="20"></div>
           <button class="btn btn-g btn-s" onclick="adicionarItemEntrega()"><i class="ti ti-plus"></i></button>
         </div>
       </div>
@@ -1577,6 +1584,26 @@ body.is-adm .edt,body.is-encarregada .edt{display:inline-flex!important}
       <input type="hidden" id="egEid">
     </div>
     <div class="mf"><button class="btn btn-g" onclick="cm('mEntrega')">Cancelar</button><button class="btn btn-p" onclick="svEntrega()">Guardar e Registar</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mNecessidade">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><span class="mht"><i class="ti ti-clipboard-list" style="margin-right:.3rem"></i>Necessidades do residente</span><button class="mc" onclick="cm('mNecessidade')">×</button></div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Residente</label><input type="text" class="fc" id="ndUtente" list="ndUtenteList" placeholder="Nome do residente"><datalist id="ndUtenteList"></datalist></div>
+      <div style="font-size:.78rem;color:var(--gray-500);margin-bottom:.5rem">Número de mudas num dia normal. A app calcula o que a família tem de trazer por mês.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem">
+        <div class="fg"><label class="fl">Fraldas/cuecas por dia</label><input type="number" class="fc" id="ndFraldas" min="0" step="0.5"></div>
+        <div class="fg"><label class="fl">Pensos por dia</label><input type="number" class="fc" id="ndPensos" min="0" step="0.5"></div>
+        <div class="fg"><label class="fl">Resguardos por dia</label><input type="number" class="fc" id="ndResg" min="0" step="0.5"></div>
+      </div>
+      <div class="fg"><label class="fl">Tamanho</label><select class="fc" id="ndTam"><option value="">—</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></div>
+      <div class="fg"><label class="fl">Observações</label><input type="text" class="fc" id="ndObs" placeholder="Opcional"></div>
+      <label style="display:flex;gap:.4rem;align-items:center;font-size:.82rem"><input type="checkbox" id="ndAtivo" checked> A família traz o material (controlar entregas)</label>
+      <input type="hidden" id="ndKey">
+    </div>
+    <div class="mf"><button class="btn btn-g" onclick="cm('mNecessidade')">Cancelar</button><button class="btn btn-p" onclick="svNecessidade()">Guardar</button></div>
   </div>
 </div>
 
@@ -2085,6 +2112,7 @@ async function loadFB(){
   const ic=await fbG('incont');if(ic)DB.incont=ic;
   const it=await fbG('internamentos');if(it)DB.internamentos=it;
   const eg=await fbG('entregas');if(eg)DB.entregas=eg;
+  const egn=await fbG('entregas_necessidades');if(egn)DB.entregasNec=egn;
   const es=await fbG('estetica');if(es)DB.estetica=es;
   const erx=await fbG('estetica_restricoes');if(erx)DB.esteticaRestricoes=erx;
   const epd=await fbG('estetica_pendentes');if(epd)DB.esteticaPendentes=epd;
@@ -2300,7 +2328,7 @@ async function doLogin(){
     err.textContent='';
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.add('on');
-    setupSes();loadFB().then(()=>{try{avisosMySenior();}catch(e){}});unlockAudio();startPoll();setTimeout(iniciarSistemaAlertas,1500);actualizarLogos(ses.admRes||ses.rid||"r2");
+    setupSes();loadFB().then(()=>{try{avisosMySenior();}catch(e){}try{verificarAlertaEntregas();}catch(e){console.warn('[CuidarBem] alerta entregas:',e);}});unlockAudio();startPoll();setTimeout(iniciarSistemaAlertas,1500);actualizarLogos(ses.admRes||ses.rid||"r2");
   }catch(ex){err.textContent='Erro: '+ex.message;console.error(ex);}
 
 }
@@ -5220,9 +5248,11 @@ function adicionarItemEntrega(){
   const material = document.getElementById('egNovoMaterial').value.trim();
   const qtd = parseInt(document.getElementById('egNovaQtd').value) || 0;
   if(!material || qtd<=0){ alert('Indica o material e a quantidade.'); return; }
-  egItens.push({material, qtd});
+  const uni = parseInt(document.getElementById('egNovaUni').value) || null;
+  egItens.push(uni ? {material, qtd, uni} : {material, qtd});
   document.getElementById('egNovoMaterial').value = '';
   document.getElementById('egNovaQtd').value = '1';
+  document.getElementById('egNovaUni').value = '';
   renderItensEntrega();
 }
 function removerItemEntrega(idx){
@@ -5234,7 +5264,7 @@ function renderItensEntrega(){
   if(!egItens.length){ el.innerHTML = '<div style="font-size:.78rem;color:var(--gray-400)">Ainda sem itens adicionados.</div>'; return; }
   el.innerHTML = egItens.map((it,idx)=>`
     <div style="display:flex;justify-content:space-between;align-items:center;background:white;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;margin-bottom:.3rem;font-size:.82rem">
-      <span><strong>${it.qtd}×</strong> ${it.material}</span>
+      <span><strong>${it.qtd}×</strong> ${it.material}${it.uni?` (${it.uni} un.)`:''}</span>
       <button onclick="removerItemEntrega(${idx})" style="background:none;border:none;color:var(--red);cursor:pointer"><i class="ti ti-x"></i></button>
     </div>`).join('');
 }
@@ -5243,9 +5273,11 @@ async function svEntrega(){
   const pendMaterial = document.getElementById('egNovoMaterial').value.trim();
   const pendQtd = parseInt(document.getElementById('egNovaQtd').value) || 0;
   if(pendMaterial && pendQtd > 0){
-    egItens.push({material: pendMaterial, qtd: pendQtd});
+    const pendUni = parseInt(document.getElementById('egNovaUni').value) || null;
+    egItens.push(pendUni ? {material: pendMaterial, qtd: pendQtd, uni: pendUni} : {material: pendMaterial, qtd: pendQtd});
     document.getElementById('egNovoMaterial').value = '';
     document.getElementById('egNovaQtd').value = '1';
+    document.getElementById('egNovaUni').value = '';
     renderItensEntrega();
   }
 
@@ -5281,7 +5313,7 @@ async function svEntrega(){
 }
 
 async function enviarEmailEntrega(obj){
-  const listaItens = obj.itens.map(it=>`<li>${it.qtd}× ${it.material}</li>`).join('');
+  const listaItens = obj.itens.map(it=>`<li>${it.qtd}× ${it.material}${it.uni?` (${it.uni} un.)`:''}</li>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#333;max-width:560px">
     <h2 style="color:#2563EB">📦 Confirmação de entrega de material</h2>
     <p><strong>Utente:</strong> ${obj.utente}<br>
@@ -5682,7 +5714,229 @@ function rEstetica(){
   regEl.innerHTML = html;
 }
 
+// ===== ENTREGAS: NECESSIDADES + BALANÇO + ALERTA MENSAL =====
+let egView = 'registos', egBalMes = null;
+const EG_ALERTA_EMAIL = 'suse.carvalho@casadossonhos-residencias.com';
+const EG_ALERTA_DESDE = '2027-01'; // alertas automáticos a partir deste mês
+const EG_DIA_CORTE = 24;      // entregas a partir deste dia contam para o mês seguinte
+const EG_UN_DEFAULT = 20;     // unidades por pacote quando não foi indicado
+const EG_TOLERANCIA = 0.9;    // só é "insuficiente" abaixo de 90% do necessário
+// Residentes do Solar cujas famílias trazem material (lista inicial, dez/2026)
+const EG_SEED_R1 = ['Américo da Costa Silva','Angelina Simões Lopes Farinha','Donzília Maria Pita Rijo','Judit Simões Viegas','Liliana Fernanda Da Silva Nunes Sousa','Manuel Rodrigues','Maria Dolores de Freitas Ferreira','Maria Eulália Pesca de Oliveira Aleixo','Maria Filomena da Silva Correia','Maria Guiomar Nunes','Maria Helena Rodrigues','Maria Olívia Conceição Rodrigues Mateus','Maria Pires Serrano','Maria Rosário Conceição Fragoso Santos','Porfírio Catarino de Jesus','Ilda Monteiro Rosa Tiago','Virgínia Lopes Tenrinho Martins','Bazília de Lurdes Mocinha Centeno Vieira','Inês Fialho Alcario Salgueiro Grácio','Isabel Prazeres de Matos Farias','Mariana Rosa Dordio Peralta Severino','Antónia Maria da Cruz Maio','Ângela Maria Rodrigues Caetano Cruz','Maria Margarida Moniz de Amaral Azevedo','Fernanda Laura dos Santos Gonçalves Ralha'];
+const EG_MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function egSetView(v){ egView = v; rEntregas(); }
+function egKey(nome){ return _msNorm(nome).join('_') || 'sem_nome'; }
+function egEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function egMesConsumo(dataStr){
+  const [y,m,d] = (dataStr||'').split('-').map(Number);
+  if(!y||!m) return '';
+  let yy=y, mm=m + (d>=EG_DIA_CORTE ? 1 : 0);
+  if(mm>12){ mm=1; yy++; }
+  return `${yy}-${String(mm).padStart(2,'0')}`;
+}
+function egMesLabel(ym){ const [y,m]=ym.split('-'); return `${EG_MESES[Number(m)-1]} ${y}`; }
+function egDiasMes(ym){ const [y,m]=ym.split('-').map(Number); return new Date(y,m,0).getDate(); }
+function egClassif(it){
+  const t = (it.material||'').toLowerCase();
+  let cat = 'outro';
+  if(/cueca|fralda|pants|slip/.test(t)) cat='fraldas';
+  else if(/penso|lady/.test(t)) cat='pensos';
+  else if(/resguard/.test(t)) cat='resguardos';
+  else if(/toalh/.test(t)) cat='toalhitas';
+  let uni = parseInt(it.uni)||null, estimado=false;
+  if(!uni){
+    const nums = (t.match(/\d+/g)||[]).map(Number).filter(n=>n>=5);
+    if(nums.length) uni = nums[nums.length-1]; else { uni = EG_UN_DEFAULT; estimado = true; }
+  }
+  return {cat, un:(parseInt(it.qtd)||0)*uni, estimado};
+}
+
+// residentes controlados numa residência
+function egResidentes(res){
+  const nec = DB.entregasNec||{};
+  const map = {};
+  const add = (nome,r)=>{ const k=egKey(nome); if(!map[k]) map[k]={key:k,nome,res:r}; };
+  if(res==='r1') EG_SEED_R1.forEach(n=>add(n,'r1'));
+  Object.values(DB.entregas||{}).forEach(e=>{ if(e.res===res) add(e.utente,res); });
+  Object.entries(nec).forEach(([k,v])=>{ if(v.res===res){ map[k]={key:k,nome:v.utente,res}; } });
+  return Object.values(map).filter(x=>!(nec[x.key] && nec[x.key].ativo===false))
+    .map(x=>({...x, nec:nec[x.key]||null})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+}
+
+function egResAtual(){
+  const rid = ses.role==='adm' ? ses.admRes : ses.rid;
+  return (rid && rid!=='all') ? rid : 'r1';
+}
+
+// ---------- Necessidades ----------
+function rEgNecessidades(){
+  const res = egResAtual();
+  const lista = egResidentes(res);
+  const pode = podeEditar();
+  const semDef = lista.filter(x=>!x.nec || x.nec.fraldasDia==null).length;
+  let html = `<div style="font-size:.8rem;color:var(--gray-500);margin-bottom:.6rem">Residentes de <strong>${rNome(res)}</strong> cujas famílias trazem o material. ${pode?'Clica num residente para indicar as mudas por dia.':'Só encarregadas e direção podem alterar.'}</div>`;
+  if(semDef) html += `<div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:.5rem .7rem;font-size:.8rem;margin-bottom:.6rem">⚠️ ${semDef} residente(s) ainda sem necessidades definidas.</div>`;
+  if(pode) html += `<button class="btn btn-g btn-s" style="margin-bottom:.6rem" onclick="abrirNecessidade('')">+ Adicionar residente</button>`;
+  html += `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;background:white;border:1px solid var(--border);border-radius:8px">
+    <tr style="background:var(--gray-50)"><th style="text-align:left;padding:.45rem">Residente</th><th>Tam.</th><th>Fraldas/dia</th><th>Pensos/dia</th><th>Resg./dia</th><th>Por mês (fraldas · pensos · resg.)</th><th style="text-align:left">Obs.</th></tr>`;
+  lista.forEach(x=>{
+    const n = x.nec||{};
+    const def = n.fraldasDia!=null;
+    const mes = def ? `${Math.round(n.fraldasDia*30)} · ${Math.round((n.pensosDia||0)*30)} · ${Math.round((n.resguardosDia||0)*30)}` : '<span style="color:#B45309">por definir</span>';
+    html += `<tr style="border-top:1px solid var(--border);${pode?'cursor:pointer':''}" ${pode?`onclick="abrirNecessidade('${x.key}')"`:''}>
+      <td style="padding:.45rem">${egEsc(x.nome)}</td><td style="text-align:center">${egEsc(n.tamanho||'')}</td>
+      <td style="text-align:center">${def?n.fraldasDia:'—'}</td><td style="text-align:center">${def?(n.pensosDia||0):'—'}</td><td style="text-align:center">${def?(n.resguardosDia||0):'—'}</td>
+      <td style="text-align:center">${mes}</td><td style="color:var(--gray-500)">${egEsc(n.obs||'')}</td></tr>`;
+  });
+  html += `</table></div><div style="font-size:.72rem;color:var(--gray-400);margin-top:.4rem">"Por mês" calculado com 30 dias.</div>`;
+  document.getElementById('entregasContent').innerHTML = html;
+}
+
+function abrirNecessidade(key){
+  if(!podeEditar()){ toast('Só encarregadas e direção podem alterar.','err'); return; }
+  const res = egResAtual();
+  const x = key ? egResidentes(res).find(r=>r.key===key) : null;
+  const n = (x&&x.nec)||{};
+  const dl = document.getElementById('ndUtenteList'); dl.innerHTML='';
+  filt(S.utentes).forEach(u=>{const o=document.createElement('option');o.value=u.nome;dl.appendChild(o);});
+  document.getElementById('ndUtente').value = x ? x.nome : '';
+  document.getElementById('ndUtente').readOnly = !!x;
+  document.getElementById('ndFraldas').value = n.fraldasDia??'';
+  document.getElementById('ndPensos').value = n.pensosDia??'';
+  document.getElementById('ndResg').value = n.resguardosDia??'';
+  document.getElementById('ndTam').value = n.tamanho||'';
+  document.getElementById('ndObs').value = n.obs||'';
+  document.getElementById('ndAtivo').checked = n.ativo!==false;
+  document.getElementById('ndKey').value = key||'';
+  document.getElementById('mNecessidade').classList.add('open');
+}
+
+async function svNecessidade(){
+  const nome = document.getElementById('ndUtente').value.trim();
+  if(!nome){ alert('Indica o residente.'); return; }
+  const num = id=>{ const v=document.getElementById(id).value; return v===''?null:Number(v); };
+  const f=num('ndFraldas'), p=num('ndPensos'), r=num('ndResg');
+  const ativo = document.getElementById('ndAtivo').checked;
+  if(ativo && f==null){ alert('Indica pelo menos as fraldas/cuecas por dia.'); return; }
+  const key = document.getElementById('ndKey').value || egKey(nome);
+  const obj = { utente:nome, res:egResAtual(), fraldasDia:f, pensosDia:p??0, resguardosDia:r??0,
+    tamanho:document.getElementById('ndTam').value, obs:document.getElementById('ndObs').value.trim(),
+    ativo, quem:sesN(), ts:Date.now() };
+  const ok = await fbS(`entregas_necessidades/${key}`, obj);
+  if(!ok){ toast('<strong>❌ Erro ao gravar!</strong>','err'); return; }
+  if(!DB.entregasNec) DB.entregasNec = {};
+  DB.entregasNec[key] = obj;
+  cm('mNecessidade');
+  toast(`<strong>✅ Necessidades guardadas</strong><br>${egEsc(nome)}`);
+  rEntregas();
+}
+
+// ---------- Balanço ----------
+function egCalcBalanco(res, ym){
+  const dias = egDiasMes(ym);
+  const entregas = Object.values(DB.entregas||{}).filter(e=>e.res===res && egMesConsumo(e.data)===ym);
+  return egResidentes(res).map(x=>{
+    const minhas = entregas.filter(e=>egKey(e.utente)===x.key);
+    const tot = {fraldas:0,pensos:0,resguardos:0}; let estimado=false;
+    minhas.forEach(e=>(e.itens||[]).forEach(it=>{ const c=egClassif(it); if(tot[c.cat]!=null){ tot[c.cat]+=c.un; if(c.estimado) estimado=true; } }));
+    const datas = [...new Set(minhas.map(e=>e.data))].sort().map(d=>d.slice(8,10)+'/'+d.slice(5,7));
+    const n = x.nec;
+    let estado, falta = [];
+    if(!minhas.length) estado = 'nao';
+    else if(!n || n.fraldasDia==null) estado = 'semnec';
+    else {
+      [['fraldas','fraldasDia','fraldas/cuecas'],['pensos','pensosDia','pensos'],['resguardos','resguardosDia','resguardos']].forEach(([c,k,lbl])=>{
+        const precisa = Math.round((n[k]||0)*dias);
+        if(tot[c] < precisa*EG_TOLERANCIA) falta.push(`${precisa-tot[c]} ${lbl}`);
+      });
+      estado = falta.length ? 'insuf' : 'ok';
+    }
+    return {...x, tot, datas, estado, falta, estimado, dias};
+  });
+}
+
+function rEgBalanco(){
+  const res = egResAtual();
+  const hoje = todayStr();
+  const atual = egMesConsumo(hoje);
+  const meses = [...new Set([atual, ...Object.values(DB.entregas||{}).filter(e=>e.res===res).map(e=>egMesConsumo(e.data)).filter(Boolean)])].sort().reverse();
+  if(!egBalMes || !meses.includes(egBalMes)) egBalMes = atual;
+  const linhas = egCalcBalanco(res, egBalMes);
+  const cor = {ok:['#DCFCE7','#166534','OK'], insuf:['#FEE2E2','#991B1B','Insuficiente'], nao:['#FEE2E2','#991B1B','Não entregou'], semnec:['#FEF3C7','#92400E','Sem necessidades definidas']};
+  const cont = k=>linhas.filter(l=>l.estado===k).length;
+  let html = `<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem">
+    <label class="fl" style="margin:0">Mês de consumo</label>
+    <select class="fc" style="width:auto" onchange="egBalMes=this.value;rEntregas()">${meses.map(m=>`<option value="${m}" ${m===egBalMes?'selected':''}>${egMesLabel(m)}</option>`).join('')}</select>
+    ${ses.role==='adm'?`<button class="btn btn-g btn-s" onclick="enviarAlertaEntregas('${res}','${egBalMes}',true)"><i class="ti ti-mail" style="margin-right:.3rem"></i>Enviar este balanço por email</button>`:''}
+  </div>
+  <div style="font-size:.78rem;color:var(--gray-500);margin-bottom:.6rem">Entregas a partir do dia ${EG_DIA_CORTE} contam para o mês seguinte. Médias por dia = unidades ÷ ${egDiasMes(egBalMes)} dias.
+   · <strong style="color:#166534">${cont('ok')} OK</strong> · <strong style="color:#991B1B">${cont('insuf')} insuficientes</strong> · <strong style="color:#991B1B">${cont('nao')} sem entrega</strong> · <strong style="color:#92400E">${cont('semnec')} sem necessidades</strong></div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;background:white;border:1px solid var(--border)">
+  <tr style="background:var(--gray-50)"><th style="text-align:left;padding:.45rem">Residente</th><th>Entregas</th><th>Fraldas/dia</th><th>Pensos/dia</th><th>Resg./dia</th><th>Precisa/dia</th><th>Situação</th></tr>`;
+  const ord = {nao:0,insuf:1,semnec:2,ok:3};
+  linhas.sort((a,b)=>ord[a.estado]-ord[b.estado]||a.nome.localeCompare(b.nome,'pt')).forEach(l=>{
+    const d = l.dias, f1 = v=>(v/d).toFixed(1).replace('.',',');
+    const n = l.nec;
+    const [bg,fg,txt] = cor[l.estado];
+    html += `<tr style="border-top:1px solid var(--border)">
+      <td style="padding:.45rem">${egEsc(l.nome)}${l.estimado?' <span title="Algum pacote sem nº de unidades: contado como '+EG_UN_DEFAULT+'" style="color:#B45309">≈</span>':''}</td>
+      <td style="text-align:center">${l.datas.join(', ')||'—'}</td>
+      <td style="text-align:center">${f1(l.tot.fraldas)}</td><td style="text-align:center">${f1(l.tot.pensos)}</td><td style="text-align:center">${f1(l.tot.resguardos)}</td>
+      <td style="text-align:center;color:var(--gray-500)">${n&&n.fraldasDia!=null?`${n.fraldasDia} · ${n.pensosDia||0} · ${n.resguardosDia||0}`:'—'}</td>
+      <td style="text-align:center"><span style="background:${bg};color:${fg};padding:.15rem .45rem;border-radius:6px;font-weight:600;white-space:nowrap">${txt}</span>${l.falta.length?`<div style="font-size:.7rem;color:#991B1B">faltam ${l.falta.join(', ')}</div>`:''}</td></tr>`;
+  });
+  html += `</table></div>`;
+  document.getElementById('entregasContent').innerHTML = html;
+}
+
+// ---------- Alerta por email (uma vez por mês e residência) ----------
+async function enviarAlertaEntregas(res, ym, manual){
+  const todas = egCalcBalanco(res, ym);
+  const semNec = todas.filter(l=>l.estado==='semnec').length;
+  const linhas = todas.filter(l=>l.estado==='nao'||l.estado==='insuf');
+  if(!linhas.length){ if(manual) toast('Todas as famílias entregaram o necessário neste mês.'); return true; }
+  const txt = {nao:'Não entregou', insuf:'Insuficiente', semnec:'Entregou, mas sem necessidades definidas'};
+  const rows = linhas.sort((a,b)=>a.estado.localeCompare(b.estado)||a.nome.localeCompare(b.nome,'pt')).map(l=>
+    `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">${egEsc(l.nome)}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;color:${l.estado==='semnec'?'#92400E':'#B91C1C'}"><strong>${txt[l.estado]}</strong></td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.datas.join(', ')||'—'}</td><td style="padding:4px 8px;border-bottom:1px solid #eee">${l.falta.length?'Faltam '+l.falta.join(', '):''}</td></tr>`).join('');
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#333;max-width:680px">
+    <h2 style="color:#B91C1C">⚠️ Material de incontinência em falta — ${egMesLabel(ym)}</h2>
+    <p><strong>${rNome(res)}</strong>: ${linhas.length} residente(s) cuja família não entregou o material necessário para o mês.</p>
+    <table style="border-collapse:collapse;font-size:13px"><tr style="background:#f3f4f6"><th style="text-align:left;padding:4px 8px">Residente</th><th style="text-align:left;padding:4px 8px">Situação</th><th style="text-align:left;padding:4px 8px">Entregas</th><th style="text-align:left;padding:4px 8px">Em falta no mês</th></tr>${rows}</table>
+    ${semNec?`<p style="color:#92400E">${semNec} residente(s) entregaram, mas ainda não têm necessidades definidas: não é possível saber se chega.</p>`:''}
+    <p style="color:#888;font-size:12px">Gerado automaticamente pelo CuidarBem (Entregas de Material → Balanço do mês). Entregas a partir do dia ${EG_DIA_CORTE} contam para o mês seguinte.</p></div>`;
+  try{
+    const r = await fetch(`${HUB_URL}/api/enviar-email-generico`, {
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ secret:'zp3yQ5Bd4oL_aAMfQSUkTBlZ01yVt3fT', to:EG_ALERTA_EMAIL,
+        subject:`⚠️ Entregas de material em falta — ${rNome(res)} — ${egMesLabel(ym)}`,
+        empresa: res==='r1'?'sva':'cds', html })
+    });
+    if(manual) toast(r.ok?'<strong>📧 Balanço enviado por email</strong>':'<strong>⚠️ O email falhou</strong>', r.ok?'':'err');
+    return r.ok;
+  }catch(e){ if(manual) toast('<strong>⚠️ Não consegui enviar o email</strong>','err'); return false; }
+}
+
+async function verificarAlertaEntregas(){
+  const hoje = new Date();
+  const ym = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;
+  if(ym < EG_ALERTA_DESDE) return;
+  for(const r of (S.res||[])){
+    const res = r.id;
+    if(!egResidentes(res).length) continue;
+    const flagPath = `entregas_alertas/${res}_${ym}`;
+    const ja = await fbG(flagPath);
+    if(ja) continue;
+    await fbS(flagPath, {ts:Date.now(), quem:sesN()});
+    const ok = await enviarAlertaEntregas(res, ym, false);
+    if(!ok) await fbD(flagPath);
+  }
+}
+
 function rEntregas(){
+  document.querySelectorAll('.egViewBtn').forEach(b=>{b.className='btn btn-s egViewBtn '+(b.dataset.v===egView?'btn-p':'btn-g');});
+  if(egView==='necessidades') return rEgNecessidades();
+  if(egView==='balanco') return rEgBalanco();
   const all = Object.entries(DB.entregas||{}).map(([k,v])=>({...v,_key:k}));
   const items = filt(all).sort((a,b)=>b.ts-a.ts);
   if(!items.length){
@@ -5692,7 +5946,7 @@ function rEntregas(){
   let html = '';
   items.forEach(r=>{
     const dt = r.data ? new Date(r.data+'T12:00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:'numeric'}) : '';
-    const itensTxt = (r.itens||[]).map(it=>`${it.qtd}× ${it.material}`).join(' · ');
+    const itensTxt = (r.itens||[]).map(it=>`${it.qtd}× ${it.material}${it.uni?` ${it.uni}un`:''}`).join(' · ');
     html += `<div style="background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:.75rem 1rem;margin-bottom:.5rem">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
         <div style="flex:1">
